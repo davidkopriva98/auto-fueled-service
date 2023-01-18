@@ -1,9 +1,15 @@
 package si.davidkopriva.fuelstatsservice.vehicles;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "vehicle")
+@Getter
+@Setter
+@NoArgsConstructor
 public class VehicleEntity {
 
   @Id @GeneratedValue private long id;
@@ -16,38 +22,4 @@ public class VehicleEntity {
 
   @Column(columnDefinition = "text")
   private String image;
-
-  public VehicleEntity() {}
-
-  public long getId() {
-    return id;
-  }
-
-  public void setId(long id) {
-    this.id = id;
-  }
-
-  public String getMake() {
-    return make;
-  }
-
-  public void setMake(String make) {
-    this.make = make;
-  }
-
-  public String getModel() {
-    return model;
-  }
-
-  public void setModel(String model) {
-    this.model = model;
-  }
-
-  public String getImage() {
-    return image;
-  }
-
-  public void setImage(String image) {
-    this.image = image;
-  }
 }
