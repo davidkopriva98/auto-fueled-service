@@ -1,4 +1,4 @@
-package si.davidkopriva.fuelstatsservice.vehicles;
+package si.davidkopriva.fuelstatsservice.vehicles.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;

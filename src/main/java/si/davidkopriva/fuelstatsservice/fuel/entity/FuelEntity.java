@@ -1,10 +1,12 @@
-package si.davidkopriva.fuelstatsservice.fuel;
+package si.davidkopriva.fuelstatsservice.fuel.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import si.davidkopriva.fuelstatsservice.vehicles.VehicleEntity;
+import org.hibernate.annotations.ColumnDefault;
+import org.postgresql.geometric.PGpoint;
+import si.davidkopriva.fuelstatsservice.vehicles.entity.VehicleEntity;
 
 import java.time.OffsetDateTime;
 
@@ -36,7 +38,7 @@ public class FuelEntity {
   private long litres;
 
   @Column(name = "price_per_litre")
-  private Long pricePerLitre;
+  private Double pricePerLitre;
 
   @Column(name = "city_driving")
   private Boolean cityDriving;
@@ -56,14 +58,24 @@ public class FuelEntity {
   @Column(name = "spirited_driving")
   private Boolean spiritedDriving;
 
-  @Column private Long consumption;
+  @Column(name = "normal_driving")
+  private Boolean normalDriving;
+
+  @Column private Double consumption;
 
   @Column private String location;
+
+  @Column(name = "lat_lon")
+  private PGpoint latLon;
 
   @Column private String description;
 
   @Column(name = "total_price")
-  private Long totalPrice;
+  private Double totalPrice;
+
+  @Column(name = "first_fuel")
+  @ColumnDefault("false")
+  private boolean firstFuel;
 
   @ManyToOne
   @JoinColumn(name = "connected_to")
