@@ -1,0 +1,58 @@
+package si.davidkopriva.fuelstatsservice.consumption;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import si.davidkopriva.fuelstatsservice.consumption.entity.ConsumptionDto;
+import si.davidkopriva.fuelstatsservice.consumption.entity.ConsumptionEntity;
+import si.davidkopriva.fuelstatsservice.exception.ResourceNotFoundException;
+import si.davidkopriva.fuelstatsservice.vehicles.VehicleRepository;
+
+import java.util.Collections;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/vehicle/{vehicleId}/consumption")
+@CrossOrigin(origins = "http://localhost:4200")
+public class ConsumptionController {
+
+  private final ConsumptionRepository consumptionRepository;
+  private final VehicleRepository vehicleRepository;
+
+  @Autowired
+  public ConsumptionController(
+      ConsumptionRepository consumptionRepository, VehicleRepository vehicleRepository) {
+    this.consumptionRepository = consumptionRepository;
+    this.vehicleRepository = vehicleRepository;
+  }
+
+  @GetMapping()
+  public List<ConsumptionDto> getAllFuels(@PathVariable long vehicleId) {
+    List<ConsumptionEntity> fuelEntities = consumptionRepository.findByVehicleId(vehicleId);
+    if (!fuelEntities.isEmpty()) {
+      return fuelEntities.stream().map(ConsumptionDto::new).toList();
+    } else {
+      return Collections.emptyList();
+    }
+  }
+
+  @GetMapping("/latest")
+  public ResponseEntity<ConsumptionDto> getLatestFuel(@PathVariable long vehicleId)
+      throws ResourceNotFoundException {
+    ConsumptionEntity fuel =
+        consumptionRepository
+            .findTopConsumptionEntityByVehicleIdOrderByEndKilometresDesc(vehicleId)
+            .orElseThrow(() -> new ResourceNotFoundException("Fuel not found"));
+    return ResponseEntity.ok(new ConsumptionDto(fuel));
+  }
+
+  @PostMapping()
+  public ConsumptionEntity saveNewFuel(
+      @PathVariable long vehicleId, @RequestBody ConsumptionDto consumptionDto)
+      throws ResourceNotFoundException {
+
+    consumptionDto.setVehicleId(vehicleId);
+    ConsumptionEntity consumptionEntity = new ConsumptionEntity(consumptionDto);
+    return consumptionRepository.save(consumptionEntity);
+  }
+}
