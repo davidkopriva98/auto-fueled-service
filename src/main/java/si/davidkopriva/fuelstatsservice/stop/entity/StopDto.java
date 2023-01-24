@@ -1,0 +1,39 @@
+package si.davidkopriva.fuelstatsservice.stop.entity;
+
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+public class StopDto {
+
+  private long id;
+  private String date;
+  private long vehicleId;
+  private double litres;
+  private Double pricePerLitre;
+  private Double totalPrice;
+  private String location;
+  private Double latitude;
+  private Double longitude;
+  private Long partOfConsumptionId;
+
+  public StopDto(StopEntity stopEntity) {
+    this.id = stopEntity.getId();
+    this.date = stopEntity.getDate().toString();
+    this.vehicleId = stopEntity.getVehicle().getId();
+    this.litres = stopEntity.getLitres();
+    this.pricePerLitre = stopEntity.getPricePerLitre();
+    this.totalPrice = stopEntity.getTotalPrice();
+    this.location = stopEntity.getLocation();
+    if (stopEntity.getLatLon() != null) {
+      this.latitude = stopEntity.getLatLon().x;
+      this.longitude = stopEntity.getLatLon().y;
+    }
+    if (stopEntity.getPartOfConsumption() != null) {
+      this.partOfConsumptionId = stopEntity.getPartOfConsumption().getId();
+    }
+  }
+}
