@@ -10,7 +10,7 @@ import java.util.Optional;
 @Repository
 public interface ConsumptionRepository extends JpaRepository<ConsumptionEntity, Long> {
 
-  List<ConsumptionEntity> findByVehicleId(long vehicleId);
+  List<ConsumptionEntity> findByVehicleIdOrderByDateDesc(long vehicleId);
 
   Optional<ConsumptionEntity> findTopConsumptionEntityByVehicleIdOrderByEndKilometresDesc(
       long vehicleId);

@@ -28,7 +28,8 @@ public class ConsumptionController {
 
   @GetMapping()
   public List<ConsumptionDto> getAllFuels(@PathVariable long vehicleId) {
-    List<ConsumptionEntity> fuelEntities = consumptionRepository.findByVehicleId(vehicleId);
+    List<ConsumptionEntity> fuelEntities =
+        consumptionRepository.findByVehicleIdOrderByDateDesc(vehicleId);
     if (!fuelEntities.isEmpty()) {
       return fuelEntities.stream().map(ConsumptionDto::new).toList();
     } else {
