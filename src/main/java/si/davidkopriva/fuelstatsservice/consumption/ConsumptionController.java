@@ -27,7 +27,7 @@ public class ConsumptionController {
   }
 
   @GetMapping()
-  public List<ConsumptionDto> getAllFuels(@PathVariable long vehicleId) {
+  public List<ConsumptionDto> getAllConsumptions(@PathVariable long vehicleId) {
     List<ConsumptionEntity> fuelEntities =
         consumptionRepository.findByVehicleIdOrderByDateDesc(vehicleId);
     if (!fuelEntities.isEmpty()) {
@@ -37,20 +37,32 @@ public class ConsumptionController {
     }
   }
 
+  @GetMapping("/{consumptionId}")
+  public ResponseEntity<ConsumptionDto> getConsumption(
+      @PathVariable long vehicleId, @PathVariable long consumptionId)
+      throws ResourceNotFoundException {
+    ConsumptionEntity consumptionEntity =
+        consumptionRepository
+            .findById(consumptionId)
+            .orElseThrow(() -> new ResourceNotFoundException("Consumption not found"));
+    ;
+
+    return ResponseEntity.ok(new ConsumptionDto(consumptionEntity));
+  }
+
   @GetMapping("/latest")
-  public ResponseEntity<ConsumptionDto> getLatestFuel(@PathVariable long vehicleId)
+  public ResponseEntity<ConsumptionDto> getLatestConsumption(@PathVariable long vehicleId)
       throws ResourceNotFoundException {
     ConsumptionEntity fuel =
         consumptionRepository
             .findTopConsumptionEntityByVehicleIdOrderByEndKilometresDesc(vehicleId)
-            .orElseThrow(() -> new ResourceNotFoundException("Fuel not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("Consumption not found"));
     return ResponseEntity.ok(new ConsumptionDto(fuel));
   }
 
   @PostMapping()
-  public ConsumptionEntity saveNewFuel(
-      @PathVariable long vehicleId, @RequestBody ConsumptionDto consumptionDto)
-      throws ResourceNotFoundException {
+  public ConsumptionEntity saveNewConsumption(
+      @PathVariable long vehicleId, @RequestBody ConsumptionDto consumptionDto) {
 
     consumptionDto.setVehicleId(vehicleId);
     ConsumptionEntity consumptionEntity = new ConsumptionEntity(consumptionDto);
