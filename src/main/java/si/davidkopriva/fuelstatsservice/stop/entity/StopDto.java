@@ -3,6 +3,7 @@ package si.davidkopriva.fuelstatsservice.stop.entity;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import si.davidkopriva.fuelstatsservice.petrolstation.entity.PetrolStationDto;
 
 @Getter
 @Setter
@@ -19,6 +20,7 @@ public class StopDto {
   private Double latitude;
   private Double longitude;
   private Long partOfConsumptionId;
+  private PetrolStationDto petrolStationDto;
 
   public StopDto(StopEntity stopEntity) {
     this.id = stopEntity.getId();
@@ -34,6 +36,9 @@ public class StopDto {
     }
     if (stopEntity.getPartOfConsumption() != null) {
       this.partOfConsumptionId = stopEntity.getPartOfConsumption().getId();
+    }
+    if (stopEntity.getPetrolStation() != null) {
+      this.petrolStationDto = new PetrolStationDto(stopEntity.getPetrolStation());
     }
   }
 }

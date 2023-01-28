@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.postgresql.geometric.PGpoint;
 import si.davidkopriva.fuelstatsservice.consumption.entity.ConsumptionEntity;
+import si.davidkopriva.fuelstatsservice.petrolstation.entity.PetrolStationEntity;
 import si.davidkopriva.fuelstatsservice.vehicles.entity.VehicleEntity;
 
 import java.time.OffsetDateTime;
@@ -44,6 +45,10 @@ public class StopEntity {
   @JoinColumn(name = "part_of_consumption")
   private ConsumptionEntity partOfConsumption;
 
+  @ManyToOne
+  @JoinColumn(name = "petrol_station")
+  private PetrolStationEntity petrolStation;
+
   public StopEntity(StopDto stopDto) {
     this.id = stopDto.getId();
     this.date = OffsetDateTime.parse(stopDto.getDate());
@@ -63,6 +68,11 @@ public class StopEntity {
       ConsumptionEntity fuel = new ConsumptionEntity();
       fuel.setId(stopDto.getPartOfConsumptionId());
       this.partOfConsumption = fuel;
+    }
+    if (stopDto.getPetrolStationDto() != null) {
+      PetrolStationEntity petrolStationEntity = new PetrolStationEntity();
+      petrolStationEntity.setId(stopDto.getPetrolStationDto().getId());
+      this.petrolStation = petrolStationEntity;
     }
   }
 }
