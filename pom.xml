@@ -9,11 +9,11 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>si.davidkopriva</groupId>
-    <artifactId>fuel-stats-service</artifactId>
+    <artifactId>auto-fueled-service</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <packaging>jar</packaging>
-    <name>fuel-stats-service</name>
-    <description>fuel-stats-service</description>
+    <name>autofueled service</name>
+    <description>auto-fueled-service</description>
     <properties>
         <java.version>19</java.version>
     </properties>
