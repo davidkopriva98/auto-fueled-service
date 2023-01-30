@@ -29,7 +29,7 @@ create table public.consumption
     trip_kilometres  integer,
     vehicle_id       bigint
         constraint vehicle_id_consumption_fk
-            references public.vehicle
+            references public.vehicle on update NO ACTION on delete CASCADE
 );
 
 
@@ -45,10 +45,10 @@ create table public.stop
     total_price         double precision,
     part_of_consumption bigint
         constraint part_of_consumption_stop_fk
-            references public.consumption,
+            references public.consumption on update NO ACTION on delete SET NULL,
     vehicle_id          bigint
         constraint vehicle_id_stop_fk
-            references public.vehicle
+            references public.vehicle on update NO ACTION on delete CASCADE
 );
 
 
