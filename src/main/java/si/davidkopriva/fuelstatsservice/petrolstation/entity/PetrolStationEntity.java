@@ -12,7 +12,9 @@ import lombok.Setter;
 @NoArgsConstructor
 public class PetrolStationEntity {
 
-  @Id @GeneratedValue private long id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
   @Column(nullable = false)
   private String brand;

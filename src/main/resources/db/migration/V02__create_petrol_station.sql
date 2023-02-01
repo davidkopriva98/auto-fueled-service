@@ -1,6 +1,6 @@
 create table public.petrol_station
 (
-    id    bigint       not null
+    id    serial
         primary key,
     image text,
     brand varchar(255) not null

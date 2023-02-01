@@ -18,7 +18,9 @@ import java.util.List;
 @NoArgsConstructor
 public class ConsumptionEntity {
 
-  @Id @GeneratedValue private long id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
   @Column(nullable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE")
   private OffsetDateTime date;

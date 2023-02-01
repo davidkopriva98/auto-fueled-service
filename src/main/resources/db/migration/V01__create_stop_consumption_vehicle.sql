@@ -1,6 +1,6 @@
 create table public.vehicle
 (
-    id    bigint       not null
+    id    serial
         primary key,
     image text,
     make  varchar(255) not null,
@@ -9,7 +9,7 @@ create table public.vehicle
 
 create table public.consumption
 (
-    id               bigint                   not null
+    id               serial
         primary key,
     city_driving     boolean,
     consumption      double precision,
@@ -35,7 +35,7 @@ create table public.consumption
 
 create table public.stop
 (
-    id                  bigint                   not null
+    id                  serial
         primary key,
     date                timestamp with time zone not null,
     lat_lon             bytea,
