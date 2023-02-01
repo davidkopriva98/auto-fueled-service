@@ -10,7 +10,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/vehicle")
-@CrossOrigin(origins = "['http://localhost:4200', 'http://localhost']")
 public class VehicleController {
   private final VehicleRepository vehicleRepository;
 

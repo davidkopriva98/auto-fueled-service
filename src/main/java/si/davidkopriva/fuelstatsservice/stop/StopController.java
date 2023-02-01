@@ -16,7 +16,6 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/vehicle/{vehicleId}/stop")
-@CrossOrigin(origins = "http://localhost:4200")
 public class StopController {
 
   private final StopRepository stopRepository;
