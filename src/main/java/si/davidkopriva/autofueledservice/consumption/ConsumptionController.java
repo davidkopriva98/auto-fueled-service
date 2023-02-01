@@ -5,15 +5,16 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import si.davidkopriva.autofueledservice.consumption.entity.ConsumptionDto;
 import si.davidkopriva.autofueledservice.consumption.entity.ConsumptionEntity;
+import si.davidkopriva.autofueledservice.consumption.entity.ConsumptionStatisticsDto;
 import si.davidkopriva.autofueledservice.exception.ResourceNotFoundException;
 import si.davidkopriva.autofueledservice.vehicles.VehicleRepository;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.OptionalDouble;
 
 @RestController
 @RequestMapping("/api/vehicle/{vehicleId}/consumption")
-@CrossOrigin(origins = "http://localhost:4200")
 public class ConsumptionController {
 
   private final ConsumptionRepository consumptionRepository;
@@ -28,10 +29,10 @@ public class ConsumptionController {
 
   @GetMapping()
   public List<ConsumptionDto> getAllConsumptions(@PathVariable long vehicleId) {
-    List<ConsumptionEntity> fuelEntities =
+    List<ConsumptionEntity> consumptionEntities =
         consumptionRepository.findByVehicleIdOrderByDateDesc(vehicleId);
-    if (!fuelEntities.isEmpty()) {
-      return fuelEntities.stream().map(ConsumptionDto::new).toList();
+    if (!consumptionEntities.isEmpty()) {
+      return consumptionEntities.stream().map(ConsumptionDto::new).toList();
     } else {
       return Collections.emptyList();
     }
@@ -53,11 +54,41 @@ public class ConsumptionController {
   @GetMapping("/latest")
   public ResponseEntity<ConsumptionDto> getLatestConsumption(@PathVariable long vehicleId)
       throws ResourceNotFoundException {
-    ConsumptionEntity fuel =
+    ConsumptionEntity consumption =
         consumptionRepository
             .findTopConsumptionEntityByVehicleIdOrderByEndKilometresDesc(vehicleId)
             .orElseThrow(() -> new ResourceNotFoundException("Consumption not found"));
-    return ResponseEntity.ok(new ConsumptionDto(fuel));
+    return ResponseEntity.ok(new ConsumptionDto(consumption));
+  }
+
+  @GetMapping("/statistics")
+  public ResponseEntity<ConsumptionStatisticsDto> getConsumptionStatistics(
+      @PathVariable long vehicleId) throws ResourceNotFoundException {
+
+    List<ConsumptionEntity> consumptionEntities =
+        consumptionRepository.findByVehicleIdOrderByConsumptionDesc(vehicleId);
+    if (consumptionEntities.isEmpty()) {
+      throw new ResourceNotFoundException("Consumptions not found");
+    } else {
+      consumptionEntities =
+          consumptionEntities.stream()
+              .filter(consumptionEntity -> consumptionEntity.getConsumption() != null)
+              .toList();
+      OptionalDouble avgConsumption =
+          consumptionEntities.stream().mapToDouble(ConsumptionEntity::getConsumption).average();
+
+      ConsumptionStatisticsDto statisticsDto = new ConsumptionStatisticsDto();
+      if (avgConsumption.isPresent()) {
+        statisticsDto.setAverage(avgConsumption.getAsDouble());
+      }
+      statisticsDto.setMax(consumptionEntities.get(0).getConsumption());
+      statisticsDto.setMaxId(consumptionEntities.get(0).getId());
+      statisticsDto.setMin(
+          consumptionEntities.get(consumptionEntities.size() - 1).getConsumption());
+      statisticsDto.setMinId(consumptionEntities.get(consumptionEntities.size() - 1).getId());
+
+      return ResponseEntity.ok(statisticsDto);
+    }
   }
 
   @PostMapping()
