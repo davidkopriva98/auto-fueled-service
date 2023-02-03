@@ -21,6 +21,7 @@ public class StopDto {
   private Double longitude;
   private Long partOfConsumptionId;
   private PetrolStationDto petrolStationDto;
+  private String countryCode;
 
   public StopDto(StopEntity stopEntity) {
     this.id = stopEntity.getId();
@@ -40,5 +41,6 @@ public class StopDto {
     if (stopEntity.getPetrolStation() != null) {
       this.petrolStationDto = new PetrolStationDto(stopEntity.getPetrolStation());
     }
+    this.countryCode = stopEntity.getCountryCode();
   }
 }

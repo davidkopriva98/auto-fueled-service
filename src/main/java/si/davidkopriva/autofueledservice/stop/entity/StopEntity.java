@@ -51,6 +51,9 @@ public class StopEntity {
   @JoinColumn(name = "petrol_station")
   private PetrolStationEntity petrolStation;
 
+  @Column(name = "country_code")
+  private String countryCode;
+
   public StopEntity(StopDto stopDto) {
     this.id = stopDto.getId();
     this.date = OffsetDateTime.parse(stopDto.getDate());
@@ -76,5 +79,6 @@ public class StopEntity {
       petrolStationEntity.setId(stopDto.getPetrolStationDto().getId());
       this.petrolStation = petrolStationEntity;
     }
+    this.countryCode = stopDto.getCountryCode();
   }
 }
