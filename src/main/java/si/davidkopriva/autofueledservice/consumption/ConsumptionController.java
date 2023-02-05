@@ -92,11 +92,13 @@ public class ConsumptionController {
   }
 
   @PostMapping()
-  public ConsumptionEntity saveNewConsumption(
+  public ResponseEntity<ConsumptionDto> saveNewConsumption(
       @PathVariable long vehicleId, @RequestBody ConsumptionDto consumptionDto) {
 
     consumptionDto.setVehicleId(vehicleId);
     ConsumptionEntity consumptionEntity = new ConsumptionEntity(consumptionDto);
-    return consumptionRepository.save(consumptionEntity);
+    ConsumptionEntity saved = consumptionRepository.save(consumptionEntity);
+
+    return ResponseEntity.ok(new ConsumptionDto(saved));
   }
 }

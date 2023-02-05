@@ -72,6 +72,18 @@ public class ConsumptionEntity {
   @ColumnDefault("false")
   private boolean firstFuel;
 
+  @Column(nullable = false, name = "created_by")
+  private String createdBy;
+
+  @Column(nullable = false, name = "modified_by")
+  private String modifiedBy;
+
+  @Column(nullable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE", name = "created_at")
+  private OffsetDateTime createdAt;
+
+  @Column(nullable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE", name = "modified_at")
+  private OffsetDateTime modifiedAt;
+
   @OneToMany(mappedBy = "partOfConsumption")
   private List<StopEntity> stopEntities;
 
@@ -97,5 +109,8 @@ public class ConsumptionEntity {
     this.consumption = consumptionDto.getConsumption();
     this.description = consumptionDto.getDescription();
     this.firstFuel = consumptionDto.isFirstFuel();
+
+    this.modifiedBy = consumptionDto.getModifiedBy();
+    this.createdBy = consumptionDto.getCreatedBy();
   }
 }

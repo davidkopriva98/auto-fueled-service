@@ -5,6 +5,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.OffsetDateTime;
+
 @Entity
 @Table(name = "petrol_station")
 @Getter
@@ -21,6 +23,18 @@ public class PetrolStationEntity {
 
   @Column(columnDefinition = "text")
   private String image;
+
+  @Column(nullable = false, name = "created_by")
+  private String createdBy;
+
+  @Column(nullable = false, name = "modified_by")
+  private String modifiedBy;
+
+  @Column(nullable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE", name = "created_at")
+  private OffsetDateTime createdAt;
+
+  @Column(nullable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE", name = "modified_at")
+  private OffsetDateTime modifiedAt;
 
   public PetrolStationEntity(PetrolStationDto petrolStationDto) {
     if (petrolStationDto.getId() != null) {

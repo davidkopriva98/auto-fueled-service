@@ -11,10 +11,22 @@ public class VehicleDto {
   private long id;
   private String make;
   private String model;
+  private String image;
+
+  private String createdBy;
+  private String modifiedBy;
+  private String createdAt;
+  private String modifiedAt;
 
   public VehicleDto(VehicleEntity vehicleEntity) {
     this.id = vehicleEntity.getId();
     this.make = vehicleEntity.getMake();
     this.model = vehicleEntity.getModel();
+    this.image = vehicleEntity.getImage();
+
+    this.modifiedBy = vehicleEntity.getModifiedBy();
+    this.createdBy = vehicleEntity.getCreatedBy();
+    this.modifiedAt = vehicleEntity.getModifiedAt().toString();
+    this.createdAt = vehicleEntity.getCreatedAt().toString();
   }
 }

@@ -23,6 +23,11 @@ public class StopDto {
   private PetrolStationDto petrolStationDto;
   private String countryCode;
 
+  private String createdBy;
+  private String modifiedBy;
+  private String createdAt;
+  private String modifiedAt;
+
   public StopDto(StopEntity stopEntity) {
     this.id = stopEntity.getId();
     this.date = stopEntity.getDate().toString();
@@ -42,5 +47,10 @@ public class StopDto {
       this.petrolStationDto = new PetrolStationDto(stopEntity.getPetrolStation());
     }
     this.countryCode = stopEntity.getCountryCode();
+
+    this.modifiedBy = stopEntity.getModifiedBy();
+    this.createdBy = stopEntity.getCreatedBy();
+    this.modifiedAt = stopEntity.getModifiedAt().toString();
+    this.createdAt = stopEntity.getCreatedAt().toString();
   }
 }

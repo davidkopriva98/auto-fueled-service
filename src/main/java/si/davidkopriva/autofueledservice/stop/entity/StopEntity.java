@@ -54,6 +54,18 @@ public class StopEntity {
   @Column(name = "country_code")
   private String countryCode;
 
+  @Column(nullable = false, name = "created_by")
+  private String createdBy;
+
+  @Column(nullable = false, name = "modified_by")
+  private String modifiedBy;
+
+  @Column(nullable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE", name = "created_at")
+  private OffsetDateTime createdAt;
+
+  @Column(nullable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE", name = "modified_at")
+  private OffsetDateTime modifiedAt;
+
   public StopEntity(StopDto stopDto) {
     this.id = stopDto.getId();
     this.date = OffsetDateTime.parse(stopDto.getDate());
@@ -80,5 +92,8 @@ public class StopEntity {
       this.petrolStation = petrolStationEntity;
     }
     this.countryCode = stopDto.getCountryCode();
+
+    this.modifiedBy = stopDto.getModifiedBy();
+    this.createdBy = stopDto.getCreatedBy();
   }
 }

@@ -32,6 +32,11 @@ public class ConsumptionDto {
   private boolean firstFuel;
   private List<StopDto> stopDtos;
 
+  private String createdBy;
+  private String modifiedBy;
+  private String createdAt;
+  private String modifiedAt;
+
   public ConsumptionDto(ConsumptionEntity consumptionEntity) {
     this.id = consumptionEntity.getId();
     this.date = consumptionEntity.getDate().toString();
@@ -53,5 +58,10 @@ public class ConsumptionDto {
     if (consumptionEntity.getStopEntities() != null) {
       this.stopDtos = consumptionEntity.getStopEntities().stream().map(StopDto::new).toList();
     }
+
+    this.modifiedBy = consumptionEntity.getModifiedBy();
+    this.createdBy = consumptionEntity.getCreatedBy();
+    this.modifiedAt = consumptionEntity.getModifiedAt().toString();
+    this.createdAt = consumptionEntity.getCreatedAt().toString();
   }
 }
