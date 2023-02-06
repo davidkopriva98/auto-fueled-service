@@ -26,7 +26,12 @@ public class VehicleDto {
 
     this.modifiedBy = vehicleEntity.getModifiedBy();
     this.createdBy = vehicleEntity.getCreatedBy();
-    this.modifiedAt = vehicleEntity.getModifiedAt().toString();
-    this.createdAt = vehicleEntity.getCreatedAt().toString();
+
+    if (vehicleEntity.getModifiedAt() != null) {
+      this.modifiedAt = vehicleEntity.getModifiedAt().toString();
+    }
+    if (vehicleEntity.getCreatedAt() != null) {
+      this.createdAt = vehicleEntity.getCreatedAt().toString();
+    }
   }
 }

@@ -44,6 +44,8 @@ public class VehicleController {
   @PostMapping()
   public ResponseEntity<VehicleDto> saveNewVehicle(@RequestBody VehicleDto vehicle) {
     VehicleEntity vehicleEntity = vehicleRepository.save(new VehicleEntity(vehicle));
+    System.out.println(vehicleEntity.getCreatedAt());
+    System.out.println(vehicleEntity.getId());
     return ResponseEntity.ok(new VehicleDto(vehicleEntity));
   }
 

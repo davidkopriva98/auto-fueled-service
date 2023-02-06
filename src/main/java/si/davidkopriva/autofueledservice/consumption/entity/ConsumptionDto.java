@@ -61,7 +61,11 @@ public class ConsumptionDto {
 
     this.modifiedBy = consumptionEntity.getModifiedBy();
     this.createdBy = consumptionEntity.getCreatedBy();
-    this.modifiedAt = consumptionEntity.getModifiedAt().toString();
-    this.createdAt = consumptionEntity.getCreatedAt().toString();
+    if (consumptionEntity.getModifiedAt() != null) {
+      this.modifiedAt = consumptionEntity.getModifiedAt().toString();
+    }
+    if (consumptionEntity.getCreatedAt() != null) {
+      this.createdAt = consumptionEntity.getCreatedAt().toString();
+    }
   }
 }

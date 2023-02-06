@@ -50,7 +50,12 @@ public class StopDto {
 
     this.modifiedBy = stopEntity.getModifiedBy();
     this.createdBy = stopEntity.getCreatedBy();
-    this.modifiedAt = stopEntity.getModifiedAt().toString();
-    this.createdAt = stopEntity.getCreatedAt().toString();
+
+    if (stopEntity.getModifiedAt() != null) {
+      this.modifiedAt = stopEntity.getModifiedAt().toString();
+    }
+    if (stopEntity.getCreatedAt() != null) {
+      this.createdAt = stopEntity.getCreatedAt().toString();
+    }
   }
 }
