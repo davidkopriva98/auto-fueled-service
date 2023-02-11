@@ -116,6 +116,7 @@ public class ConsumptionEntity {
     this.normalDriving = consumptionDto.getNormalDriving();
     this.consumption = consumptionDto.getConsumption();
     this.description = consumptionDto.getDescription();
+    this.sumTotalPrice = consumptionDto.getSumTotalPrice();
     this.firstFuel = consumptionDto.isFirstFuel();
 
     this.modifiedBy = consumptionDto.getModifiedBy();
