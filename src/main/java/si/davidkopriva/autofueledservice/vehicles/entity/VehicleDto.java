@@ -17,6 +17,7 @@ public class VehicleDto {
   private String modifiedBy;
   private String createdAt;
   private String modifiedAt;
+  private String fuelType;
 
   public VehicleDto(VehicleEntity vehicleEntity) {
     this.id = vehicleEntity.getId();
@@ -32,6 +33,9 @@ public class VehicleDto {
     }
     if (vehicleEntity.getCreatedAt() != null) {
       this.createdAt = vehicleEntity.getCreatedAt().toString();
+    }
+    if (vehicleEntity.getFuelType() != null) {
+      this.fuelType = vehicleEntity.getFuelType();
     }
   }
 }

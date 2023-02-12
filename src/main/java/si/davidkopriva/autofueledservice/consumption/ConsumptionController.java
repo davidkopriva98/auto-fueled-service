@@ -1,6 +1,7 @@
 package si.davidkopriva.autofueledservice.consumption;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import si.davidkopriva.autofueledservice.consumption.entity.ConsumptionDto;
@@ -100,5 +101,19 @@ public class ConsumptionController {
     ConsumptionEntity saved = consumptionRepository.save(consumptionEntity);
 
     return ResponseEntity.ok(new ConsumptionDto(saved));
+  }
+
+  @PutMapping("/{consumptionId}")
+  public ResponseEntity<ConsumptionDto> updateConsumption(
+      @PathVariable long vehicleId,
+      @PathVariable long consumptionId,
+      @RequestBody ConsumptionDto consumptionDto) {
+    // no check if vehicle or stop actually exists. YOLO
+    consumptionDto.setVehicleId(vehicleId);
+    consumptionDto.setId(consumptionId);
+    ConsumptionEntity consumptionEntity = new ConsumptionEntity(consumptionDto);
+    ConsumptionEntity saved = consumptionRepository.save(consumptionEntity);
+
+    return ResponseEntity.status(HttpStatus.CREATED).body(new ConsumptionDto(saved));
   }
 }
