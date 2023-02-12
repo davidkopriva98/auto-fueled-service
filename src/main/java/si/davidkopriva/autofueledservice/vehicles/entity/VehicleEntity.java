@@ -33,6 +33,9 @@ public class VehicleEntity {
   @Column(name = "modified_by")
   private String modifiedBy;
 
+  @Column(name = "fuel_type")
+  private String fuelType;
+
   @Column(
       columnDefinition = "TIMESTAMP WITH TIME ZONE",
       name = "created_at",
@@ -55,5 +58,6 @@ public class VehicleEntity {
 
     this.createdBy = vehicleDto.getCreatedBy();
     this.modifiedBy = vehicleDto.getModifiedBy();
+    this.fuelType = vehicleDto.getFuelType();
   }
 }

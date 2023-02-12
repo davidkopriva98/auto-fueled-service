@@ -54,6 +54,7 @@ public class ConsumptionDto {
     this.normalDriving = consumptionEntity.getNormalDriving();
     this.consumption = consumptionEntity.getConsumption();
     this.description = consumptionEntity.getDescription();
+    this.sumTotalPrice = consumptionEntity.getSumTotalPrice();
     this.firstFuel = consumptionEntity.isFirstFuel();
     if (consumptionEntity.getStopEntities() != null) {
       this.stopDtos = consumptionEntity.getStopEntities().stream().map(StopDto::new).toList();
