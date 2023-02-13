@@ -67,7 +67,9 @@ public class ConsumptionController {
       @PathVariable long vehicleId) throws ResourceNotFoundException {
 
     List<ConsumptionEntity> consumptionEntities =
-        consumptionRepository.findByVehicleIdOrderByConsumptionDesc(vehicleId);
+        consumptionRepository.findByVehicleIdOrderByConsumptionDesc(vehicleId).stream()
+            .filter(consumption -> !consumption.isFirstFuel())
+            .toList();
     if (consumptionEntities.isEmpty()) {
       throw new ResourceNotFoundException("Consumptions not found");
     } else {
