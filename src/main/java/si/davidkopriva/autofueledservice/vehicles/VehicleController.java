@@ -1,6 +1,7 @@
 package si.davidkopriva.autofueledservice.vehicles;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import si.davidkopriva.autofueledservice.exception.ResourceNotFoundException;
@@ -23,7 +24,7 @@ public class VehicleController {
 
   @GetMapping()
   public ResponseEntity<List<VehicleDto>> getAllVehicles() {
-    List<VehicleEntity> vehicleEntities = vehicleRepository.findAll();
+    List<VehicleEntity> vehicleEntities = vehicleRepository.findAll(Sort.by("make", "model"));
     List<VehicleDto> vehicleDtos = new ArrayList<>();
     if (!vehicleEntities.isEmpty()) {
       vehicleDtos.addAll(vehicleEntities.stream().map(VehicleDto::new).toList());
