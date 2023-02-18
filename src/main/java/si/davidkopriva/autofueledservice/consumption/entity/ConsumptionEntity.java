@@ -41,13 +41,13 @@ public class ConsumptionEntity {
   private double sumLitres;
 
   @Column(name = "city_driving")
-  private Boolean cityDriving;
+  private Integer cityDriving;
 
   @Column(name = "rural_driving")
-  private Boolean ruralDriving;
+  private Integer ruralDriving;
 
   @Column(name = "motorway_driving")
-  private Boolean motorwayDriving;
+  private Integer motorwayDriving;
 
   @Column(name = "stuck_in_queues")
   private Boolean stuckInQueues;

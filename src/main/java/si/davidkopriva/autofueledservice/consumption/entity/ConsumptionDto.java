@@ -19,9 +19,9 @@ public class ConsumptionDto {
   private Integer endKilometres;
   private Integer tripKilometres;
   private double sumLitres;
-  private Boolean cityDriving;
-  private Boolean ruralDriving;
-  private Boolean motorwayDriving;
+  private Integer cityDriving;
+  private Integer ruralDriving;
+  private Integer motorwayDriving;
   private Boolean stuckInQueues;
   private Boolean ecoDriving;
   private Boolean spiritedDriving;
