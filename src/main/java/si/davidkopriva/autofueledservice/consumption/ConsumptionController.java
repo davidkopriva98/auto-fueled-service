@@ -29,9 +29,13 @@ public class ConsumptionController {
   }
 
   @GetMapping()
-  public List<ConsumptionDto> getAllConsumptions(@PathVariable long vehicleId) {
+  public List<ConsumptionDto> getAllConsumptions(
+      @PathVariable long vehicleId, @RequestParam SortDirection sortDirection) {
     List<ConsumptionEntity> consumptionEntities =
         consumptionRepository.findByVehicleIdOrderByDateDesc(vehicleId);
+    if (sortDirection == SortDirection.ASCENDING) {
+      Collections.reverse(consumptionEntities);
+    }
     if (!consumptionEntities.isEmpty()) {
       return consumptionEntities.stream().map(ConsumptionDto::new).toList();
     } else {
