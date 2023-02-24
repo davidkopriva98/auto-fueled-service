@@ -11,5 +11,7 @@ public interface StopRepository extends JpaRepository<StopEntity, Long> {
 
   List<StopEntity> findAllByVehicleIdAndPartOfConsumptionId(long vehicleId, Long partOfConsumption);
 
+  List<StopEntity> findAllByVehicleId(long vehicleId);
+
   List<StopEntity> findAllByPartOfConsumptionId(Long partOfConsumption);
 }
