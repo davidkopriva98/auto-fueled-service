@@ -72,7 +72,8 @@ public class SecurityConfig {
             "http://localhost:7224",
             "https://miki-zajcek-autofueled.duckdns.org"));
     configuration.setAllowedHeaders(Arrays.asList("Authorization", "content-type"));
-    configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "HEAD", "OPTIONS"));
+    configuration.setAllowedMethods(
+        Arrays.asList("GET", "POST", "PUT", "HEAD", "OPTIONS", "DELETE"));
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/**", configuration);
     return source;
