@@ -9,6 +9,7 @@ import si.davidkopriva.autofueledservice.consumption.entity.ConsumptionDto;
 import si.davidkopriva.autofueledservice.consumption.entity.ConsumptionEntity;
 import si.davidkopriva.autofueledservice.consumption.entity.ConsumptionStatisticsDto;
 import si.davidkopriva.autofueledservice.exception.ResourceNotFoundException;
+import si.davidkopriva.autofueledservice.stop.entity.StopEntity;
 import si.davidkopriva.autofueledservice.vehicles.VehicleRepository;
 
 import java.util.Collections;
@@ -82,13 +83,31 @@ public class ConsumptionController {
           consumptionEntities.stream()
               .filter(consumptionEntity -> consumptionEntity.getConsumption() != null)
               .toList();
-      OptionalDouble avgConsumption =
-          consumptionEntities.stream().mapToDouble(ConsumptionEntity::getConsumption).average();
+
+      OptionalDouble medianConsumption;
+      if (consumptionEntities.size() % 2 == 0) {
+        medianConsumption = consumptionEntities.stream().skip(consumptionEntities.size()/2-1).limit(2).mapToDouble(ConsumptionEntity::getConsumption).average();
+      } else {
+        medianConsumption = consumptionEntities.stream().skip(consumptionEntities.size()/2).limit(1).mapToDouble(ConsumptionEntity::getConsumption).average();
+      }
+
+      Double sumLitres = consumptionEntities.stream().mapToDouble(consumptionEntity -> consumptionEntity.getStopEntities().stream().mapToDouble(StopEntity::getLitres).sum()).sum();
+      Double sumTrips = consumptionEntities.stream().mapToDouble(ConsumptionEntity::getTripKilometres).sum();
+
+
+
+
+      /*OptionalDouble avgConsumption =
+          consumptionEntities.stream().mapToDouble(ConsumptionEntity::getConsumption).average();*/
 
       ConsumptionStatisticsDto statisticsDto = new ConsumptionStatisticsDto();
-      if (avgConsumption.isPresent()) {
-        statisticsDto.setAverage(avgConsumption.getAsDouble());
+      if (medianConsumption.isPresent()) {
+        statisticsDto.setMedian(medianConsumption.getAsDouble());
       }
+      statisticsDto.setAverage(sumLitres * 100 / sumTrips);
+      /*if (avgConsumption.isPresent()) {
+        statisticsDto.setAverage(avgConsumption.getAsDouble());
+      }*/
       statisticsDto.setMax(consumptionEntities.get(0).getConsumption());
       statisticsDto.setMaxId(consumptionEntities.get(0).getId());
       statisticsDto.setMin(

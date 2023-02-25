@@ -11,6 +11,7 @@ import lombok.Setter;
 @AllArgsConstructor
 public class ConsumptionStatisticsDto {
   private Double average;
+  private Double median;
   private Double min;
   private Double max;
   private Long minId;
