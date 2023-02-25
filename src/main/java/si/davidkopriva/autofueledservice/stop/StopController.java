@@ -36,10 +36,19 @@ public class StopController {
   }
 
   @GetMapping("/dangling")
-  public ResponseEntity<List<StopDto>> getDanglingStops(@PathVariable long vehicleId)
-      throws ResourceNotFoundException {
+  public ResponseEntity<List<StopDto>> getDanglingStops(@PathVariable long vehicleId) {
     List<StopEntity> stops =
         stopRepository.findAllByVehicleIdAndPartOfConsumptionId(vehicleId, null);
+    List<StopDto> stopDtos = new ArrayList<>();
+    if (!stops.isEmpty()) {
+      stopDtos.addAll(stops.stream().map(StopDto::new).toList());
+    }
+    return ResponseEntity.ok(stopDtos);
+  }
+
+  @GetMapping("/all")
+  public ResponseEntity<List<StopDto>> getAllStops(@PathVariable long vehicleId) {
+    List<StopEntity> stops = stopRepository.findAllByVehicleId(vehicleId);
     List<StopDto> stopDtos = new ArrayList<>();
     if (!stops.isEmpty()) {
       stopDtos.addAll(stops.stream().map(StopDto::new).toList());
