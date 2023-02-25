@@ -5,6 +5,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import si.davidkopriva.autofueledservice.exception.ResourceNotFoundException;
+import si.davidkopriva.autofueledservice.vehicles.entity.VehicleBasicDto;
 import si.davidkopriva.autofueledservice.vehicles.entity.VehicleDto;
 import si.davidkopriva.autofueledservice.vehicles.entity.VehicleEntity;
 
@@ -28,6 +29,16 @@ public class VehicleController {
     List<VehicleDto> vehicleDtos = new ArrayList<>();
     if (!vehicleEntities.isEmpty()) {
       vehicleDtos.addAll(vehicleEntities.stream().map(VehicleDto::new).toList());
+    }
+    return ResponseEntity.ok(vehicleDtos);
+  }
+
+  @GetMapping("/basic")
+  public ResponseEntity<List<VehicleBasicDto>> getAllBasicVehicles() {
+    List<VehicleEntity> vehicleEntities = vehicleRepository.findAll(Sort.by("make", "model"));
+    List<VehicleBasicDto> vehicleDtos = new ArrayList<>();
+    if (!vehicleEntities.isEmpty()) {
+      vehicleDtos.addAll(vehicleEntities.stream().map(VehicleBasicDto::new).toList());
     }
     return ResponseEntity.ok(vehicleDtos);
   }

@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import si.davidkopriva.autofueledservice.consumption.entity.ConsumptionBasicDto;
 import si.davidkopriva.autofueledservice.consumption.entity.ConsumptionDto;
 import si.davidkopriva.autofueledservice.consumption.entity.ConsumptionEntity;
 import si.davidkopriva.autofueledservice.consumption.entity.ConsumptionStatisticsDto;
@@ -29,7 +30,7 @@ public class ConsumptionController {
   }
 
   @GetMapping()
-  public List<ConsumptionDto> getAllConsumptions(
+  public List<ConsumptionBasicDto> getAllConsumptions(
       @PathVariable long vehicleId, @RequestParam SortDirection sortDirection) {
     List<ConsumptionEntity> consumptionEntities =
         consumptionRepository.findByVehicleIdOrderByDateDesc(vehicleId);
@@ -37,7 +38,7 @@ public class ConsumptionController {
       Collections.reverse(consumptionEntities);
     }
     if (!consumptionEntities.isEmpty()) {
-      return consumptionEntities.stream().map(ConsumptionDto::new).toList();
+      return consumptionEntities.stream().map(ConsumptionBasicDto::new).toList();
     } else {
       return Collections.emptyList();
     }
