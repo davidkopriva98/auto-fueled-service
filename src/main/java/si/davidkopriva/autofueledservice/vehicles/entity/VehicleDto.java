@@ -3,6 +3,9 @@ package si.davidkopriva.autofueledservice.vehicles.entity;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import si.davidkopriva.autofueledservice.severity.entity.SeverityDto;
+
+import java.util.List;
 
 @Getter
 @Setter
@@ -18,6 +21,7 @@ public class VehicleDto {
   private String createdAt;
   private String modifiedAt;
   private String fuelType;
+  private List<SeverityDto> severityDtos;
 
   public VehicleDto(VehicleEntity vehicleEntity) {
     this.id = vehicleEntity.getId();
@@ -36,6 +40,9 @@ public class VehicleDto {
     }
     if (vehicleEntity.getFuelType() != null) {
       this.fuelType = vehicleEntity.getFuelType();
+    }
+    if (!vehicleEntity.getSeverityEntities().isEmpty()) {
+      this.severityDtos = vehicleEntity.getSeverityEntities().stream().map(SeverityDto::new).toList();
     }
   }
 }

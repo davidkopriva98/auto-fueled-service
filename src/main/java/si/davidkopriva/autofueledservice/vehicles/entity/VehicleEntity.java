@@ -4,8 +4,10 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import si.davidkopriva.autofueledservice.severity.entity.SeverityEntity;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "vehicle")
@@ -49,6 +51,9 @@ public class VehicleEntity {
       insertable = false,
       updatable = false)
   private OffsetDateTime modifiedAt;
+
+  @OneToMany(mappedBy = "vehicle")
+  private List<SeverityEntity> severityEntities;
 
   public VehicleEntity(VehicleDto vehicleDto) {
     this.id = vehicleDto.getId();
