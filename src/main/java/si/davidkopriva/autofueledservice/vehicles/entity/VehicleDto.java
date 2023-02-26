@@ -41,8 +41,10 @@ public class VehicleDto {
     if (vehicleEntity.getFuelType() != null) {
       this.fuelType = vehicleEntity.getFuelType();
     }
-    if (!vehicleEntity.getSeverityEntities().isEmpty()) {
-      this.severityDtos = vehicleEntity.getSeverityEntities().stream().map(SeverityDto::new).toList();
+    if (vehicleEntity.getSeverityEntities() != null
+        && !vehicleEntity.getSeverityEntities().isEmpty()) {
+      this.severityDtos =
+          vehicleEntity.getSeverityEntities().stream().map(SeverityDto::new).toList();
     }
   }
 }
