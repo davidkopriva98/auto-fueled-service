@@ -1,5 +1,6 @@
 package si.davidkopriva.autofueledservice.security;
 
+import java.util.Arrays;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,8 +14,6 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
-import java.util.Arrays;
 
 /** Configures our application with Spring Security to restrict access to our API endpoints. */
 @EnableWebSecurity
@@ -73,7 +72,7 @@ public class SecurityConfig {
             "https://miki-zajcek-autofueled.duckdns.org"));
     configuration.setAllowedHeaders(Arrays.asList("Authorization", "content-type"));
     configuration.setAllowedMethods(
-        Arrays.asList("GET", "POST", "PUT", "HEAD", "OPTIONS", "DELETE"));
+        Arrays.asList("GET", "POST", "PUT", "HEAD", "OPTIONS", "DELETE", "PATCH"));
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/**", configuration);
     return source;
