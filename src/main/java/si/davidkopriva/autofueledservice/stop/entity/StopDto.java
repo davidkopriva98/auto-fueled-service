@@ -3,12 +3,13 @@ package si.davidkopriva.autofueledservice.stop.entity;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import si.davidkopriva.autofueledservice.common.MetaDataDto;
 import si.davidkopriva.autofueledservice.petrolstation.entity.PetrolStationDto;
 
 @Getter
 @Setter
 @NoArgsConstructor
-public class StopDto {
+public class StopDto extends MetaDataDto {
 
   private long id;
   private String date;
@@ -22,11 +23,6 @@ public class StopDto {
   private Long partOfConsumptionId;
   private PetrolStationDto petrolStationDto;
   private String countryCode;
-
-  private String createdBy;
-  private String modifiedBy;
-  private String createdAt;
-  private String modifiedAt;
 
   public StopDto(StopEntity stopEntity) {
     this.id = stopEntity.getId();
