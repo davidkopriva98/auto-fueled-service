@@ -1,16 +1,16 @@
 package si.davidkopriva.autofueledservice.consumption.entity;
 
+import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import si.davidkopriva.autofueledservice.common.MetaDataDto;
 import si.davidkopriva.autofueledservice.stop.entity.StopDto;
-
-import java.util.List;
 
 @Getter
 @Setter
 @NoArgsConstructor
-public class ConsumptionDto {
+public class ConsumptionDto extends MetaDataDto {
 
   private Long id;
   private String date;
@@ -31,11 +31,6 @@ public class ConsumptionDto {
   private Double sumTotalPrice;
   private boolean firstFuel;
   private List<StopDto> stopDtos;
-
-  private String createdBy;
-  private String modifiedBy;
-  private String createdAt;
-  private String modifiedAt;
 
   public ConsumptionDto(ConsumptionEntity consumptionEntity) {
     this.id = consumptionEntity.getId();

@@ -1,25 +1,21 @@
 package si.davidkopriva.autofueledservice.vehicles.entity;
 
+import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import si.davidkopriva.autofueledservice.common.MetaDataDto;
 import si.davidkopriva.autofueledservice.severity.entity.SeverityDto;
-
-import java.util.List;
 
 @Getter
 @Setter
 @NoArgsConstructor
-public class VehicleDto {
+public class VehicleDto extends MetaDataDto  {
   private long id;
   private String make;
   private String model;
   private String image;
 
-  private String createdBy;
-  private String modifiedBy;
-  private String createdAt;
-  private String modifiedAt;
   private String fuelType;
   private List<SeverityDto> severityDtos;
 
