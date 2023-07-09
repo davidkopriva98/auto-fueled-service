@@ -1,13 +1,13 @@
 package si.davidkopriva.autofueledservice.consumption;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import si.davidkopriva.autofueledservice.consumption.entity.ConsumptionBasicDto;
-import si.davidkopriva.autofueledservice.consumption.entity.ConsumptionDto;
-import si.davidkopriva.autofueledservice.consumption.entity.ConsumptionEntity;
-import si.davidkopriva.autofueledservice.consumption.entity.ConsumptionStatisticsDto;
+import si.davidkopriva.autofueledservice.consumption.entity.*;
 import si.davidkopriva.autofueledservice.exception.ResourceNotFoundException;
 import si.davidkopriva.autofueledservice.stop.entity.StopEntity;
 import si.davidkopriva.autofueledservice.vehicles.VehicleRepository;
@@ -31,18 +31,43 @@ public class ConsumptionController {
     }
 
     @GetMapping()
-    public List<ConsumptionBasicDto> getAllConsumptions(
-            @PathVariable long vehicleId, @RequestParam SortDirection sortDirection) {
-        List<ConsumptionEntity> consumptionEntities =
-                consumptionRepository.findByVehicleIdOrderByDateDesc(vehicleId);
-        if (sortDirection == SortDirection.ASCENDING) {
-            Collections.reverse(consumptionEntities);
-        }
-        if (!consumptionEntities.isEmpty()) {
-            return consumptionEntities.stream().map(ConsumptionBasicDto::new).toList();
+    public ConsumptionBasicResponseDto getAllConsumptions(
+            @PathVariable long vehicleId, @RequestParam SortDirection sortDirection,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(defaultValue = "15", required = false) int pageSize) {
+
+        List<ConsumptionEntity> consumptionEntities;
+        int allCount;
+
+        if (page != null) {
+            Sort sort = Sort.by("date");
+            if (sortDirection == SortDirection.ASCENDING) {
+                sort = sort.ascending();
+            } else {
+                sort = sort.descending();
+            }
+            Pageable pageable = PageRequest.of(page, pageSize, sort);
+            consumptionEntities = consumptionRepository.findByVehicleId(vehicleId, pageable);
+            allCount = consumptionRepository.countAllByVehicleId(vehicleId);
         } else {
-            return Collections.emptyList();
+            consumptionEntities = consumptionRepository.findByVehicleIdOrderByDateDesc(vehicleId);
+            allCount = consumptionEntities.size();
+            page = 0;
+            pageSize = allCount;
         }
+
+        if (!consumptionEntities.isEmpty()) {
+            return new ConsumptionBasicResponseDto(consumptionEntities.stream().map(ConsumptionBasicDto::new).toList(), page, pageSize, allCount);
+        } else {
+            return new ConsumptionBasicResponseDto(Collections.emptyList(), page, pageSize, allCount);
+        }
+    }
+
+    @GetMapping("/barebone")
+    public List<ConsumptionBareBoneDto> getBareBoneConsumptions(@PathVariable long vehicleId) {
+        List<ConsumptionEntity> consumptionEntities = consumptionRepository.findByVehicleIdOrderByDateDesc(vehicleId);
+        Collections.reverse(consumptionEntities);
+        return consumptionEntities.stream().map(ConsumptionBareBoneDto::new).toList();
     }
 
     @GetMapping("/{consumptionId}")
@@ -54,7 +79,7 @@ public class ConsumptionController {
                         .findById(consumptionId)
                         .orElseThrow(() -> new ResourceNotFoundException("Consumption not found"));
 
-      return ResponseEntity.ok(new ConsumptionDto(consumptionEntity));
+        return ResponseEntity.ok(new ConsumptionDto(consumptionEntity));
     }
 
     @GetMapping("/latest")
