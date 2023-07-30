@@ -9,17 +9,19 @@ import lombok.Setter;
 @NoArgsConstructor
 public class TyreBasicDto {
 
-  private Long id;
-  private String make;
-  private String model;
-  private String type;
-  private long vehicleId;
+    private Long id;
+    private String make;
+    private String model;
+    private String type;
+    private boolean retired;
+    private long vehicleId;
 
-  public TyreBasicDto(TyreEntity tyreEntity) {
-    this.id = tyreEntity.getId();
-    this.make = tyreEntity.getMake();
-    this.model = tyreEntity.getModel();
-    this.type = tyreEntity.getType();
-    this.vehicleId = tyreEntity.getVehicle().getId();
-  }
+    public TyreBasicDto(TyreEntity tyreEntity) {
+        this.id = tyreEntity.getId();
+        this.make = tyreEntity.getMake();
+        this.model = tyreEntity.getModel();
+        this.type = tyreEntity.getType();
+        this.vehicleId = tyreEntity.getVehicle().getId();
+        this.retired = tyreEntity.isRetired();
+    }
 }
