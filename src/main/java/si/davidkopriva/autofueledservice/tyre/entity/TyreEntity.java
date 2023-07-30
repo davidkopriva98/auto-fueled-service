@@ -1,11 +1,12 @@
 package si.davidkopriva.autofueledservice.tyre.entity;
 
 import jakarta.persistence.*;
-import java.time.OffsetDateTime;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import si.davidkopriva.autofueledservice.vehicles.entity.VehicleEntity;
+
+import java.time.OffsetDateTime;
 
 @Entity
 @Table(name = "tyre")
@@ -14,66 +15,74 @@ import si.davidkopriva.autofueledservice.vehicles.entity.VehicleEntity;
 @NoArgsConstructor
 public class TyreEntity {
 
-  @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-  @Column(nullable = false)
-  private String make;
+    @Column(nullable = false)
+    private String make;
 
-  @Column(nullable = false)
-  private String model;
+    @Column(nullable = false)
+    private String model;
 
-  @Column(nullable = false)
-  private String size;
+    @Column(nullable = false)
+    private String size;
 
-  @Column(nullable = false)
-  private String type;
+    @Column(nullable = false)
+    private String type;
 
-  @Column(nullable = false, name = "distance_driven")
-  private int distanceDriven;
+    @Column(nullable = false)
+    private String location;
 
-  @ManyToOne
-  @JoinColumn(name = "vehicle_id")
-  private VehicleEntity vehicle;
+    @Column(nullable = false, name = "distance_driven")
+    private int distanceDriven;
 
-  @Column()
-  private String description;
+    @Column(nullable = false)
+    private boolean retired;
 
-  @Column(name = "created_by")
-  private String createdBy;
+    @ManyToOne
+    @JoinColumn(name = "vehicle_id")
+    private VehicleEntity vehicle;
 
-  @Column(name = "modified_by")
-  private String modifiedBy;
+    @Column()
+    private String description;
 
-  @Column(
-          columnDefinition = "TIMESTAMP WITH TIME ZONE",
-          name = "created_at",
-          insertable = false,
-          updatable = false)
-  private OffsetDateTime createdAt;
+    @Column(name = "created_by")
+    private String createdBy;
 
-  @Column(
-          columnDefinition = "TIMESTAMP WITH TIME ZONE",
-          name = "modified_at",
-          insertable = false,
-          updatable = false)
-  private OffsetDateTime modifiedAt;
+    @Column(name = "modified_by")
+    private String modifiedBy;
 
-  public TyreEntity(TyreDto tyreDto) {
-    if (tyreDto.getId() != null) {
-      this.id = tyreDto.getId();
+    @Column(
+            columnDefinition = "TIMESTAMP WITH TIME ZONE",
+            name = "created_at",
+            insertable = false,
+            updatable = false)
+    private OffsetDateTime createdAt;
+
+    @Column(
+            columnDefinition = "TIMESTAMP WITH TIME ZONE",
+            name = "modified_at",
+            insertable = false,
+            updatable = false)
+    private OffsetDateTime modifiedAt;
+
+    public TyreEntity(TyreDto tyreDto) {
+        if (tyreDto.getId() != null) {
+            this.id = tyreDto.getId();
+        }
+        this.make = tyreDto.getMake();
+        this.model = tyreDto.getModel();
+        this.size = tyreDto.getSize();
+        this.type = tyreDto.getType();
+        this.location = tyreDto.getLocation();
+        this.description = tyreDto.getDescription();
+        this.distanceDriven = tyreDto.getDistanceDriven();
+        this.retired = tyreDto.isRetired();
+        VehicleEntity vehicleEntity = new VehicleEntity();
+        vehicleEntity.setId(tyreDto.getVehicleId());
+        this.vehicle = vehicleEntity;
+        this.modifiedBy = tyreDto.getModifiedBy();
+        this.createdBy = tyreDto.getCreatedBy();
     }
-    this.make = tyreDto.getMake();
-    this.model = tyreDto.getModel();
-    this.size = tyreDto.getSize();
-    this.type = tyreDto.getType();
-    this.description = tyreDto.getDescription();
-    this.distanceDriven = tyreDto.getDistanceDriven();
-    VehicleEntity vehicleEntity = new VehicleEntity();
-    vehicleEntity.setId(tyreDto.getVehicleId());
-    this.vehicle = vehicleEntity;
-    this.modifiedBy = tyreDto.getModifiedBy();
-    this.createdBy = tyreDto.getCreatedBy();
-  }
 }
