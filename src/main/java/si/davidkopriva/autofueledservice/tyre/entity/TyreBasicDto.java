@@ -13,6 +13,7 @@ public class TyreBasicDto {
     private String make;
     private String model;
     private String type;
+    private String location;
     private boolean retired;
     private long vehicleId;
 
@@ -23,5 +24,6 @@ public class TyreBasicDto {
         this.type = tyreEntity.getType();
         this.vehicleId = tyreEntity.getVehicle().getId();
         this.retired = tyreEntity.isRetired();
+        this.location = tyreEntity.getLocation();
     }
 }
