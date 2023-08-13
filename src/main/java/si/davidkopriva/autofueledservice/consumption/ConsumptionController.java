@@ -1,6 +1,7 @@
 package si.davidkopriva.autofueledservice.consumption;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -9,25 +10,21 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import si.davidkopriva.autofueledservice.consumption.entity.*;
 import si.davidkopriva.autofueledservice.exception.ResourceNotFoundException;
-import si.davidkopriva.autofueledservice.stop.entity.StopEntity;
-import si.davidkopriva.autofueledservice.vehicles.VehicleRepository;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.OptionalDouble;
 
 @RestController
 @RequestMapping("/api/vehicle/{vehicleId}/consumption")
 public class ConsumptionController {
 
-    private final ConsumptionRepository consumptionRepository;
-    private final VehicleRepository vehicleRepository;
+    private final AdvancedConsumptionService advancedConsumptionService;
 
     @Autowired
+
     public ConsumptionController(
-            ConsumptionRepository consumptionRepository, VehicleRepository vehicleRepository) {
-        this.consumptionRepository = consumptionRepository;
-        this.vehicleRepository = vehicleRepository;
+            @Qualifier("advancedConsumption") AdvancedConsumptionService advancedConsumptionService) {
+        this.advancedConsumptionService = advancedConsumptionService;
     }
 
     @GetMapping()
@@ -47,10 +44,10 @@ public class ConsumptionController {
                 sort = sort.descending();
             }
             Pageable pageable = PageRequest.of(page, pageSize, sort);
-            consumptionEntities = consumptionRepository.findByVehicleId(vehicleId, pageable);
-            allCount = consumptionRepository.countAllByVehicleId(vehicleId);
+            consumptionEntities = advancedConsumptionService.getAllConsumptionsWithPageable(vehicleId, pageable);
+            allCount = advancedConsumptionService.countAllConsumptions(vehicleId);
         } else {
-            consumptionEntities = consumptionRepository.findByVehicleIdOrderByDateDesc(vehicleId);
+            consumptionEntities = advancedConsumptionService.getAllConsumptionsDateDesc(vehicleId);
             allCount = consumptionEntities.size();
             page = 0;
             pageSize = allCount;
@@ -65,7 +62,7 @@ public class ConsumptionController {
 
     @GetMapping("/barebone")
     public List<ConsumptionBareBoneDto> getBareBoneConsumptions(@PathVariable long vehicleId) {
-        List<ConsumptionEntity> consumptionEntities = consumptionRepository.findByVehicleIdOrderByDateDesc(vehicleId);
+        List<ConsumptionEntity> consumptionEntities = advancedConsumptionService.getAllConsumptionsDateDesc(vehicleId);
         Collections.reverse(consumptionEntities);
         return consumptionEntities.stream().map(ConsumptionBareBoneDto::new).toList();
     }
@@ -74,10 +71,7 @@ public class ConsumptionController {
     public ResponseEntity<ConsumptionDto> getConsumption(
             @PathVariable long vehicleId, @PathVariable long consumptionId)
             throws ResourceNotFoundException {
-        ConsumptionEntity consumptionEntity =
-                consumptionRepository
-                        .findById(consumptionId)
-                        .orElseThrow(() -> new ResourceNotFoundException("Consumption not found"));
+        ConsumptionEntity consumptionEntity = advancedConsumptionService.getConsumption(consumptionId);
 
         return ResponseEntity.ok(new ConsumptionDto(consumptionEntity));
     }
@@ -85,10 +79,7 @@ public class ConsumptionController {
     @GetMapping("/latest")
     public ResponseEntity<ConsumptionDto> getLatestConsumption(@PathVariable long vehicleId)
             throws ResourceNotFoundException {
-        ConsumptionEntity consumption =
-                consumptionRepository
-                        .findTopConsumptionEntityByVehicleIdOrderByEndKilometresDesc(vehicleId)
-                        .orElseThrow(() -> new ResourceNotFoundException("Consumption not found"));
+        ConsumptionEntity consumption = advancedConsumptionService.getLatestConsumption(vehicleId);
         return ResponseEntity.ok(new ConsumptionDto(consumption));
     }
 
@@ -96,54 +87,18 @@ public class ConsumptionController {
     public ResponseEntity<ConsumptionStatisticsDto> getConsumptionStatistics(
             @PathVariable long vehicleId) throws ResourceNotFoundException {
 
-        List<ConsumptionEntity> consumptionEntities =
-                consumptionRepository.findByVehicleIdOrderByConsumptionDesc(vehicleId).stream()
-                        .filter(consumption -> !consumption.isFirstFuel())
-                        .toList();
-        if (consumptionEntities.isEmpty()) {
-            throw new ResourceNotFoundException("Consumptions not found");
-        } else {
-            consumptionEntities =
-                    consumptionEntities.stream()
-                            .filter(consumptionEntity -> consumptionEntity.getConsumption() != null)
-                            .toList();
+        ConsumptionStatisticsDto statisticsDto = advancedConsumptionService.getStatistics(vehicleId);
 
-            OptionalDouble medianConsumption;
-            if (consumptionEntities.size() % 2 == 0) {
-                medianConsumption = consumptionEntities.stream().skip(consumptionEntities.size() / 2 - 1).limit(2).mapToDouble(ConsumptionEntity::getConsumption).average();
-            } else {
-                medianConsumption = consumptionEntities.stream().skip(consumptionEntities.size() / 2).limit(1).mapToDouble(ConsumptionEntity::getConsumption).average();
-            }
-
-            double sumLitres = consumptionEntities.stream().mapToDouble(consumptionEntity -> consumptionEntity.getStopEntities().stream().mapToDouble(StopEntity::getLitres).sum()).sum();
-            double sumTrips = consumptionEntities.stream().mapToDouble(ConsumptionEntity::getTripKilometres).sum();
-
-
-            ConsumptionStatisticsDto statisticsDto = new ConsumptionStatisticsDto();
-            if (medianConsumption.isPresent()) {
-                statisticsDto.setMedian(medianConsumption.getAsDouble());
-            }
-            statisticsDto.setAverage(sumLitres * 100 / sumTrips);
-            statisticsDto.setMax(consumptionEntities.get(0).getConsumption());
-            statisticsDto.setMaxId(consumptionEntities.get(0).getId());
-            statisticsDto.setMin(
-                    consumptionEntities.get(consumptionEntities.size() - 1).getConsumption());
-            statisticsDto.setMinId(consumptionEntities.get(consumptionEntities.size() - 1).getId());
-            statisticsDto.setNumOfStops(consumptionEntities.size());
-
-            return ResponseEntity.ok(statisticsDto);
-        }
+        return ResponseEntity.ok(statisticsDto);
     }
 
     @PostMapping()
     public ResponseEntity<ConsumptionDto> saveNewConsumption(
-            @PathVariable long vehicleId, @RequestBody ConsumptionDto consumptionDto) {
+            @PathVariable long vehicleId, @RequestBody ConsumptionAndStopDto consumptionAndStopDto) {
 
-        consumptionDto.setVehicleId(vehicleId);
-        ConsumptionEntity consumptionEntity = new ConsumptionEntity(consumptionDto);
-        ConsumptionEntity saved = consumptionRepository.save(consumptionEntity);
+        ConsumptionEntity consumptionEntity = advancedConsumptionService.createNew(vehicleId, consumptionAndStopDto);
 
-        return ResponseEntity.ok(new ConsumptionDto(saved));
+        return ResponseEntity.status(HttpStatus.CREATED).body(new ConsumptionDto(consumptionEntity));
     }
 
     @PutMapping("/{consumptionId}")
@@ -154,9 +109,14 @@ public class ConsumptionController {
         // no check if vehicle or stop actually exists. YOLO
         consumptionDto.setVehicleId(vehicleId);
         consumptionDto.setId(consumptionId);
-        ConsumptionEntity consumptionEntity = new ConsumptionEntity(consumptionDto);
-        ConsumptionEntity saved = consumptionRepository.save(consumptionEntity);
+        ConsumptionEntity saved = advancedConsumptionService.updateConsumption(consumptionDto);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(new ConsumptionDto(saved));
+    }
+
+    @DeleteMapping("/{consumptionId}")
+    public ResponseEntity<Object> deleteConsumption(@PathVariable long vehicleId, @PathVariable long consumptionId) throws ResourceNotFoundException {
+        advancedConsumptionService.deleteConsumption(consumptionId);
+        return ResponseEntity.status(HttpStatus.ACCEPTED).build();
     }
 }
