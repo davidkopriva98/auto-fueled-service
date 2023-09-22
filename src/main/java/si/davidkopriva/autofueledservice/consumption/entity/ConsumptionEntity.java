@@ -1,15 +1,14 @@
 package si.davidkopriva.autofueledservice.consumption.entity;
 
 import jakarta.persistence.*;
+import java.time.OffsetDateTime;
+import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
 import si.davidkopriva.autofueledservice.stop.entity.StopEntity;
 import si.davidkopriva.autofueledservice.vehicles.entity.VehicleEntity;
-
-import java.time.OffsetDateTime;
-import java.util.List;
 
 @Entity
 @Table(name = "consumption")
@@ -93,6 +92,7 @@ public class ConsumptionEntity {
   private OffsetDateTime modifiedAt;
 
   @OneToMany(mappedBy = "partOfConsumption")
+  @OrderBy("date DESC")
   private List<StopEntity> stopEntities;
 
   public ConsumptionEntity(ConsumptionDto consumptionDto) {
