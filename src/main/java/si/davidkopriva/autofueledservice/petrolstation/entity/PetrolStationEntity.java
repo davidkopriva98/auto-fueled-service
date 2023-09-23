@@ -1,11 +1,11 @@
 package si.davidkopriva.autofueledservice.petrolstation.entity;
 
 import jakarta.persistence.*;
+import java.time.OffsetDateTime;
+import java.util.Date;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.time.OffsetDateTime;
 
 @Entity
 @Table(name = "petrol_station")
@@ -43,6 +43,13 @@ public class PetrolStationEntity {
       insertable = false,
       updatable = false)
   private OffsetDateTime modifiedAt;
+
+  @Column(
+      columnDefinition = "DATE",
+      name = "last_used",
+      insertable = false,
+      updatable = false)
+  private Date lastUsed;
 
   public PetrolStationEntity(PetrolStationDto petrolStationDto) {
     if (petrolStationDto.getId() != null) {
