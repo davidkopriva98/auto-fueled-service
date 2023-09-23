@@ -1,5 +1,7 @@
 package si.davidkopriva.autofueledservice.petrolstation;
 
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
@@ -7,8 +9,6 @@ import si.davidkopriva.autofueledservice.exception.ResourceNotFoundException;
 import si.davidkopriva.autofueledservice.petrolstation.entity.PetrolStationBasicDto;
 import si.davidkopriva.autofueledservice.petrolstation.entity.PetrolStationDto;
 import si.davidkopriva.autofueledservice.petrolstation.entity.PetrolStationEntity;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/petrol-station")
@@ -32,15 +32,21 @@ public class PetrolStationController {
   }
 
   @GetMapping
-  public List<PetrolStationDto> getAllPetrolStations() {
-    return petrolStationRepository.findAll(Sort.by("brand")).stream()
+  public List<PetrolStationDto> getAllPetrolStations(
+      @RequestParam(defaultValue = "true", required = false) String sortOnlyByBrand) {
+
+    List<Sort.Order> orders = new ArrayList<>();
+
+    if (sortOnlyByBrand.equalsIgnoreCase("false")) {
+      Sort.Order StartTimeOrder = new Sort.Order(Sort.Direction.DESC, "lastUsed");
+      orders.add(StartTimeOrder);
+    }
+    Sort.Order progDateOrder = new Sort.Order(Sort.Direction.ASC, "brand");
+    orders.add(progDateOrder);
+
+    return petrolStationRepository.findAll(Sort.by(orders)).stream()
         .map(PetrolStationDto::new)
         .toList();
-  }
-
-  @GetMapping("/basic")
-  public List<PetrolStationBasicDto> getAllPetrolStationsBasic() {
-    return petrolStationRepository.findAll().stream().map(PetrolStationBasicDto::new).toList();
   }
 
   @PostMapping()
