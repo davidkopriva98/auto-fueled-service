@@ -1,0 +1,39 @@
+package si.davidkopriva.autofueledservice.tyre.change.entity;
+
+import java.util.List;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import si.davidkopriva.autofueledservice.common.MetaDataDto;
+import si.davidkopriva.autofueledservice.tyre.changedetails.entity.TyreChangeDetailsDto;
+
+@Getter
+@Setter
+@NoArgsConstructor
+public class TyreChangeDto extends MetaDataDto {
+
+  private Long id;
+  private String date;
+  private int odo;
+  private long vehicleId;
+  private String description;
+  private List<TyreChangeDetailsDto> tyreChangeDetails;
+
+  public TyreChangeDto(TyreChangeEntity tyreChangeEntity) {
+    this.id = tyreChangeEntity.getId();
+    this.date = tyreChangeEntity.getDate().toString();
+    this.odo = tyreChangeEntity.getOdo();
+    this.vehicleId = tyreChangeEntity.getVehicle().getId();
+    this.description = tyreChangeEntity.getDescription();
+    this.createdBy = tyreChangeEntity.getCreatedBy();
+    if (tyreChangeEntity.getCreatedAt() != null) {
+      this.createdAt = tyreChangeEntity.getCreatedAt().toString();
+    }
+    this.modifiedBy = tyreChangeEntity.getModifiedBy();
+    if (tyreChangeEntity.getModifiedAt() != null) {
+      this.modifiedAt = tyreChangeEntity.getModifiedAt().toString();
+    }
+    this.tyreChangeDetails =
+        tyreChangeEntity.getTyreChangeDetails().stream().map(TyreChangeDetailsDto::new).toList();
+  }
+}
