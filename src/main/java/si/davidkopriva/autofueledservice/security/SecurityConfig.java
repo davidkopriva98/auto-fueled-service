@@ -33,12 +33,9 @@ public class SecurityConfig {
     an OAuth2 Resource Server, using JWT validation.
     */
     http.cors(Customizer.withDefaults())
-        .authorizeHttpRequests()
-        .anyRequest()
-        .authenticated()
-        .and()
-        .oauth2ResourceServer()
-        .jwt();
+        .authorizeHttpRequests(authorizeHttp -> authorizeHttp.anyRequest().authenticated())
+        .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()));
+
     return http.build();
   }
 
