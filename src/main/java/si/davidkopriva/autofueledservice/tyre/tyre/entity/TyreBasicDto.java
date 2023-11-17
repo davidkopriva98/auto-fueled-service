@@ -15,6 +15,7 @@ public class TyreBasicDto {
   private String type;
   private String position;
   private boolean retired;
+  private boolean onVehicle;
   private long vehicleId;
 
   public TyreBasicDto(TyreEntity tyreEntity) {
@@ -24,6 +25,7 @@ public class TyreBasicDto {
     this.type = tyreEntity.getType();
     this.vehicleId = tyreEntity.getVehicle().getId();
     this.retired = tyreEntity.isRetired();
+    this.onVehicle = tyreEntity.isOnVehicle();
     this.position = tyreEntity.getPosition();
   }
 }
