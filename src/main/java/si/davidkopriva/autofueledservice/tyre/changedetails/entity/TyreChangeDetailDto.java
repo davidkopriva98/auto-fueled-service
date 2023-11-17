@@ -9,17 +9,17 @@ import si.davidkopriva.autofueledservice.tyre.tyre.entity.TyreBasicDto;
 @Getter
 @Setter
 @NoArgsConstructor
-public class TyreChangeDetailsDto extends MetaDataDto {
+public class TyreChangeDetailDto extends MetaDataDto {
 
   private Long id;
   private Long tyreChangeId;
   private TyreBasicDto fromTyre;
   private TyreBasicDto toTyre;
 
-  public TyreChangeDetailsDto(TyreChangeDetailsEntity tyreChangeDetailsEntity) {
-    this.id = tyreChangeDetailsEntity.getId();
-    this.fromTyre = new TyreBasicDto(tyreChangeDetailsEntity.getFromTyre());
-    this.toTyre = new TyreBasicDto(tyreChangeDetailsEntity.getToTyre());
-    this.tyreChangeId = tyreChangeDetailsEntity.getTyreChange().getId();
+  public TyreChangeDetailDto(TyreChangeDetailEntity tyreChangeDetailEntity) {
+    this.id = tyreChangeDetailEntity.getId();
+    this.fromTyre = new TyreBasicDto(tyreChangeDetailEntity.getFromTyre());
+    this.toTyre = new TyreBasicDto(tyreChangeDetailEntity.getToTyre());
+    this.tyreChangeId = tyreChangeDetailEntity.getTyreChange().getId();
   }
 }

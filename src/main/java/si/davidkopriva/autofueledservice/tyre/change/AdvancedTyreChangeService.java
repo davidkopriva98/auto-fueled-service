@@ -8,25 +8,25 @@ import org.springframework.transaction.annotation.Transactional;
 import si.davidkopriva.autofueledservice.exception.ResourceNotFoundException;
 import si.davidkopriva.autofueledservice.tyre.change.entity.TyreChangeDto;
 import si.davidkopriva.autofueledservice.tyre.change.entity.TyreChangeEntity;
-import si.davidkopriva.autofueledservice.tyre.changedetails.TyreChangeDetailsService;
-import si.davidkopriva.autofueledservice.tyre.changedetails.entity.TyreChangeDetailsDto;
-import si.davidkopriva.autofueledservice.tyre.changedetails.entity.TyreChangeDetailsEntity;
+import si.davidkopriva.autofueledservice.tyre.changedetails.TyreChangeDetailService;
+import si.davidkopriva.autofueledservice.tyre.changedetails.entity.TyreChangeDetailDto;
+import si.davidkopriva.autofueledservice.tyre.changedetails.entity.TyreChangeDetailEntity;
 import si.davidkopriva.autofueledservice.tyre.tyre.TyreService;
 
 @Service("advancedTyreChange")
 public class AdvancedTyreChangeService extends SimpleTyreChangeService {
 
   private final TyreService tyreService;
-  private final TyreChangeDetailsService tyreChangeDetailsService;
+  private final TyreChangeDetailService tyreChangeDetailService;
 
   @Autowired
   public AdvancedTyreChangeService(
       TyreChangeRepository tyreChangeRepository,
       @Qualifier("simpleTyre") TyreService tyreService,
-      @Qualifier("simpleTyreChangeDetails") TyreChangeDetailsService tyreChangeDetailsService) {
+      @Qualifier("simpleTyreChangeDetail") TyreChangeDetailService tyreChangeDetailService) {
     super(tyreChangeRepository);
     this.tyreService = tyreService;
-    this.tyreChangeDetailsService = tyreChangeDetailsService;
+    this.tyreChangeDetailService = tyreChangeDetailService;
   }
 
   @Transactional
@@ -37,19 +37,19 @@ public class AdvancedTyreChangeService extends SimpleTyreChangeService {
     TyreChangeEntity tyreChangeEntity =
         tyreChangeRepository.save(new TyreChangeEntity(tyreChangeDto));
 
-    for (TyreChangeDetailsDto tyreChangeDetailsDto : tyreChangeDto.getTyreChangeDetails()) {
+    for (TyreChangeDetailDto tyreChangeDetailDto : tyreChangeDto.getTyreChangeDetails()) {
       TyreChangeEntity previousChange =
           tyreChangeRepository.findTyreChangeWithHighestKilometresForTyreId(
-              tyreChangeDetailsDto.getFromTyre().getId());
+              tyreChangeDetailDto.getFromTyre().getId());
       int previousKilometres = 0;
       if (previousChange != null) {
         previousKilometres = previousChange.getOdo();
       }
 
-      boolean toBeRetired = tyreChangeDetailsDto.getFromTyre().isRetired();
+      boolean toBeRetired = tyreChangeDetailDto.getFromTyre().isRetired();
 
-        tyreService.patchTyre(
-          tyreChangeDetailsDto.getFromTyre().getId(),
+      tyreService.patchTyre(
+          tyreChangeDetailDto.getFromTyre().getId(),
           Map.ofEntries(
               Map.entry("onVehicle", false),
               Map.entry("modifiedBy", tyreChangeDto.getCreatedBy()),
@@ -57,16 +57,16 @@ public class AdvancedTyreChangeService extends SimpleTyreChangeService {
               Map.entry("retired", toBeRetired)));
 
       tyreService.patchTyre(
-          tyreChangeDetailsDto.getToTyre().getId(),
+          tyreChangeDetailDto.getToTyre().getId(),
           Map.ofEntries(
               Map.entry("onVehicle", true), Map.entry("modifiedBy", tyreChangeDto.getCreatedBy())));
     }
 
-    for (TyreChangeDetailsDto tyreChangeDetailsDto : tyreChangeDto.getTyreChangeDetails()) {
-      TyreChangeDetailsEntity tyreChangeDetailsEntity =
-          new TyreChangeDetailsEntity(tyreChangeDetailsDto);
-      tyreChangeDetailsEntity.setTyreChange(tyreChangeEntity);
-      tyreChangeDetailsService.saveNewTyreChangeDetail(tyreChangeDetailsEntity);
+    for (TyreChangeDetailDto tyreChangeDetailDto : tyreChangeDto.getTyreChangeDetails()) {
+      TyreChangeDetailEntity tyreChangeDetailEntity =
+          new TyreChangeDetailEntity(tyreChangeDetailDto);
+      tyreChangeDetailEntity.setTyreChange(tyreChangeEntity);
+      tyreChangeDetailService.saveNewTyreChangeDetail(tyreChangeDetailEntity);
     }
 
     return tyreChangeEntity;

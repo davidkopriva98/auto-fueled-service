@@ -6,7 +6,7 @@ import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import si.davidkopriva.autofueledservice.tyre.changedetails.entity.TyreChangeDetailsEntity;
+import si.davidkopriva.autofueledservice.tyre.changedetails.entity.TyreChangeDetailEntity;
 import si.davidkopriva.autofueledservice.vehicles.entity.VehicleEntity;
 
 @Entity
@@ -53,7 +53,7 @@ public class TyreChangeEntity {
   private OffsetDateTime modifiedAt;
 
   @OneToMany(mappedBy = "tyreChange")
-  private List<TyreChangeDetailsEntity> tyreChangeDetails;
+  private List<TyreChangeDetailEntity> tyreChangeDetails;
 
   public TyreChangeEntity(TyreChangeDto tyreChangeDto) {
     if (tyreChangeDto.getId() != null) {
@@ -66,7 +66,7 @@ public class TyreChangeEntity {
     this.vehicle = vehicleEntity;
 
     this.tyreChangeDetails =
-        tyreChangeDto.getTyreChangeDetails().stream().map(TyreChangeDetailsEntity::new).toList();
+        tyreChangeDto.getTyreChangeDetails().stream().map(TyreChangeDetailEntity::new).toList();
 
     this.description = tyreChangeDto.getDescription();
     this.modifiedBy = tyreChangeDto.getModifiedBy();
