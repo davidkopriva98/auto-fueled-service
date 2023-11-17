@@ -33,7 +33,7 @@ public class TyreService {
     List<TyreDto> retired =
         tyreRepository.findByVehicleIdAndRetiredTrue(vehicleId).stream().map(TyreDto::new).toList();
     List<TyreDto> active =
-        tyreRepository.findByVehicleIdAndRetiredFalse(vehicleId).stream()
+        tyreRepository.findByVehicleIdAndRetiredFalseOrderByOnVehicleDesc(vehicleId).stream()
             .map(TyreDto::new)
             .toList();
     return new TyresResponseDto(active, retired);
@@ -100,12 +100,5 @@ public class TyreService {
         });
 
     return new TyreDto(tyreRepository.save(tyre));
-  }
-
-  public TyreDto updateTyreDistanceDriven(TyreEntity tyre, int distanceDriven)
-      throws ResourceNotFoundException {
-    tyre.setDistanceDriven(tyre.getDistanceDriven() + distanceDriven);
-    TyreEntity updated = tyreRepository.save(tyre);
-    return new TyreDto(updated);
   }
 }
