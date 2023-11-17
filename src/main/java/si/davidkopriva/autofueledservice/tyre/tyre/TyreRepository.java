@@ -1,10 +1,9 @@
 package si.davidkopriva.autofueledservice.tyre.tyre;
 
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import si.davidkopriva.autofueledservice.tyre.tyre.entity.TyreEntity;
-
-import java.util.List;
 
 @Repository
 public interface TyreRepository extends JpaRepository<TyreEntity, Long> {
@@ -13,5 +12,5 @@ public interface TyreRepository extends JpaRepository<TyreEntity, Long> {
 
   List<TyreEntity> findByVehicleIdAndRetiredTrue(long vehicleId);
 
-  List<TyreEntity> findByVehicleIdAndRetiredFalse(long vehicleId);
+  List<TyreEntity> findByVehicleIdAndRetiredFalseOrderByOnVehicleDesc(long vehicleId);
 }
