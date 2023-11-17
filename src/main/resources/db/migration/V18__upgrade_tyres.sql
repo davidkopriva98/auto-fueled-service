@@ -37,7 +37,7 @@ create table public.tyre_change
     modified_at timestamp with time zone default (now() at time zone 'utc')
 );
 
-create table public.tyre_change_details
+create table public.tyre_change_detail
 (
     id             serial primary key,
     tyre_change_id int not null
@@ -64,8 +64,8 @@ create trigger tyre_change_modified
     for each row
 execute procedure set_modified();
 
-create trigger tyre_change_details_modified
+create trigger tyre_change_detail_modified
     before update
-    on public.tyre_change_details
+    on public.tyre_change_detail
     for each row
 execute procedure set_modified();

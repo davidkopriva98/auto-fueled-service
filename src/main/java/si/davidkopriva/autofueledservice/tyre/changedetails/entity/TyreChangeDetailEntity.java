@@ -13,7 +13,7 @@ import si.davidkopriva.autofueledservice.tyre.tyre.entity.TyreEntity;
 @Getter
 @Setter
 @NoArgsConstructor
-public class TyreChangeDetailsEntity {
+public class TyreChangeDetailEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -51,13 +51,13 @@ public class TyreChangeDetailsEntity {
       updatable = false)
   private OffsetDateTime modifiedAt;
 
-  public TyreChangeDetailsEntity(TyreChangeDetailsDto tyreChangeDetailsDto) {
-    if (tyreChangeDetailsDto.getId() != null) {
-      this.id = tyreChangeDetailsDto.getId();
+  public TyreChangeDetailEntity(TyreChangeDetailDto tyreChangeDetailDto) {
+    if (tyreChangeDetailDto.getId() != null) {
+      this.id = tyreChangeDetailDto.getId();
     }
     this.fromTyre = new TyreEntity();
-    this.fromTyre.setId(tyreChangeDetailsDto.getFromTyre().getId());
+    this.fromTyre.setId(tyreChangeDetailDto.getFromTyre().getId());
     this.toTyre = new TyreEntity();
-    this.toTyre.setId(tyreChangeDetailsDto.getToTyre().getId());
+    this.toTyre.setId(tyreChangeDetailDto.getToTyre().getId());
   }
 }
