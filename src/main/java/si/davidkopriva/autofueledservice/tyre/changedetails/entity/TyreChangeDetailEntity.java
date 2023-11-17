@@ -9,7 +9,7 @@ import si.davidkopriva.autofueledservice.tyre.change.entity.TyreChangeEntity;
 import si.davidkopriva.autofueledservice.tyre.tyre.entity.TyreEntity;
 
 @Entity
-@Table(name = "tyre_change_details")
+@Table(name = "tyre_change_detail")
 @Getter
 @Setter
 @NoArgsConstructor
