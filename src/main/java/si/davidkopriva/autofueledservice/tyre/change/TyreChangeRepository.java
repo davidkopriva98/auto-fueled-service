@@ -15,6 +15,7 @@ public interface TyreChangeRepository extends JpaRepository<TyreChangeEntity, Lo
       "SELECT tc FROM TyreChangeEntity tc "
           + "JOIN TyreChangeDetailsEntity ts ON tc.id = ts.tyreChange.id "
           + "WHERE ts.toTyre.id = :tyreId "
-          + "ORDER BY tc.odo DESC")
+          + "ORDER BY tc.odo DESC "
+          + "LIMIT 1")
   TyreChangeEntity findTyreChangeWithHighestKilometresForTyreId(Long tyreId);
 }
