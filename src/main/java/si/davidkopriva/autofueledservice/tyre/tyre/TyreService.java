@@ -1,5 +1,7 @@
 package si.davidkopriva.autofueledservice.tyre.tyre;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,10 +41,19 @@ public class TyreService {
     return new TyresResponseDto(active, retired);
   }
 
-  public TyreDto saveNewTyre(long vehicleId, TyreDto tyreDto) {
+  public List<TyreDto> saveNewTyre(long vehicleId, TyreDto tyreDto) {
+    List<String> positions = Arrays.asList(tyreDto.getPosition().split(","));
+    List<TyreDto> savedTyres = new ArrayList<>();
+
     tyreDto.setVehicleId(vehicleId);
-    TyreEntity tyreEntity = tyreRepository.save(new TyreEntity(tyreDto));
-    return new TyreDto(tyreEntity);
+    positions.forEach(
+        position -> {
+          tyreDto.setPosition(position);
+          TyreEntity tyre = new TyreEntity(tyreDto);
+          savedTyres.add(new TyreDto(tyreRepository.save(tyre)));
+        });
+
+    return savedTyres;
   }
 
   public TyreDto updateTyre(long vehicleId, long tyreId, TyreDto tyreDto) {
