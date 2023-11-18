@@ -1,5 +1,6 @@
 package si.davidkopriva.autofueledservice.tyre.tyre;
 
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.bind.annotation.*;
@@ -30,7 +31,7 @@ public class TyreController {
   }
 
   @PostMapping()
-  public TyreDto saveNewTyre(@PathVariable long vehicleId, @RequestBody TyreDto tyreDto) {
+  public List<TyreDto> saveNewTyre(@PathVariable long vehicleId, @RequestBody TyreDto tyreDto) {
     return tyreService.saveNewTyre(vehicleId, tyreDto);
   }
 
