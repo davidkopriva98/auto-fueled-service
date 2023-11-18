@@ -4,7 +4,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import si.davidkopriva.autofueledservice.common.MetaDataDto;
-import si.davidkopriva.autofueledservice.tyre.tyre.entity.TyreBasicDto;
+import si.davidkopriva.autofueledservice.tyre.tyre.entity.TyreDto;
 
 @Getter
 @Setter
@@ -13,13 +13,13 @@ public class TyreChangeDetailDto extends MetaDataDto {
 
   private Long id;
   private Long tyreChangeId;
-  private TyreBasicDto fromTyre;
-  private TyreBasicDto toTyre;
+  private TyreDto fromTyre;
+  private TyreDto toTyre;
 
   public TyreChangeDetailDto(TyreChangeDetailEntity tyreChangeDetailEntity) {
     this.id = tyreChangeDetailEntity.getId();
-    this.fromTyre = new TyreBasicDto(tyreChangeDetailEntity.getFromTyre());
-    this.toTyre = new TyreBasicDto(tyreChangeDetailEntity.getToTyre());
+    this.fromTyre = new TyreDto(tyreChangeDetailEntity.getFromTyre());
+    this.toTyre = new TyreDto(tyreChangeDetailEntity.getToTyre());
     this.tyreChangeId = tyreChangeDetailEntity.getTyreChange().getId();
   }
 }
