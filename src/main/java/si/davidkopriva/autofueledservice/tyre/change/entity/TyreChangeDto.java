@@ -17,6 +17,7 @@ public class TyreChangeDto extends MetaDataDto {
   private int odo;
   private long vehicleId;
   private String description;
+  private String location;
   private List<TyreChangeDetailDto> tyreChangeDetails;
 
   public TyreChangeDto(TyreChangeEntity tyreChangeEntity) {
@@ -25,6 +26,7 @@ public class TyreChangeDto extends MetaDataDto {
     this.odo = tyreChangeEntity.getOdo();
     this.vehicleId = tyreChangeEntity.getVehicle().getId();
     this.description = tyreChangeEntity.getDescription();
+    this.location = tyreChangeEntity.getLocation();
     this.createdBy = tyreChangeEntity.getCreatedBy();
     if (tyreChangeEntity.getCreatedAt() != null) {
       this.createdAt = tyreChangeEntity.getCreatedAt().toString();
