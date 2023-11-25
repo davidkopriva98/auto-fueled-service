@@ -9,7 +9,7 @@ import si.davidkopriva.autofueledservice.tyre.change.entity.TyreChangeEntity;
 @Repository
 public interface TyreChangeRepository extends JpaRepository<TyreChangeEntity, Long> {
 
-  List<TyreChangeEntity> findByVehicleId(long vehicleId);
+  List<TyreChangeEntity> findByVehicleIdOrderByDateDesc(long vehicleId);
 
   @Query(
       "SELECT tc FROM TyreChangeEntity tc "

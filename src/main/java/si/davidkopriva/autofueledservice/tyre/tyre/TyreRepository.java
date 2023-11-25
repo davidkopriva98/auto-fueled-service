@@ -10,7 +10,11 @@ public interface TyreRepository extends JpaRepository<TyreEntity, Long> {
 
   List<TyreEntity> findByVehicleId(long vehicleId);
 
-  List<TyreEntity> findByVehicleIdAndRetiredTrue(long vehicleId);
+  List<TyreEntity> findByVehicleIdAndRetiredTrueOrderByMakeAscModelAscPositionAsc(long vehicleId);
 
-  List<TyreEntity> findByVehicleIdAndRetiredFalseOrderByOnVehicleDesc(long vehicleId);
+  List<TyreEntity> findByVehicleIdAndRetiredFalseAndOnVehicleTrueOrderByMakeAscModelAscPositionAsc(
+      long vehicleId);
+
+  List<TyreEntity> findByVehicleIdAndRetiredFalseAndOnVehicleFalseOrderByMakeAscModelAscPositionAsc(
+      long vehicleId);
 }

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import si.davidkopriva.autofueledservice.exception.ResourceNotFoundException;
@@ -33,11 +34,23 @@ public class TyreService {
 
   public TyresResponseDto getAllTyres(long vehicleId) {
     List<TyreDto> retired =
-        tyreRepository.findByVehicleIdAndRetiredTrue(vehicleId).stream().map(TyreDto::new).toList();
-    List<TyreDto> active =
-        tyreRepository.findByVehicleIdAndRetiredFalseOrderByOnVehicleDesc(vehicleId).stream()
+        tyreRepository
+            .findByVehicleIdAndRetiredTrueOrderByMakeAscModelAscPositionAsc(vehicleId)
+            .stream()
             .map(TyreDto::new)
             .toList();
+
+    List<TyreEntity> onVehicleTyres =
+        tyreRepository
+            .findByVehicleIdAndRetiredFalseAndOnVehicleTrueOrderByMakeAscModelAscPositionAsc(
+                vehicleId);
+    List<TyreEntity> offVehicleTyres =
+        tyreRepository
+            .findByVehicleIdAndRetiredFalseAndOnVehicleFalseOrderByMakeAscModelAscPositionAsc(
+                vehicleId);
+
+    List<TyreDto> active =
+        Stream.concat(onVehicleTyres.stream(), offVehicleTyres.stream()).map(TyreDto::new).toList();
     return new TyresResponseDto(active, retired);
   }
 
