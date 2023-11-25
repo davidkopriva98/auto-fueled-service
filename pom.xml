@@ -10,7 +10,7 @@
     </parent>
     <groupId>si.davidkopriva</groupId>
     <artifactId>auto-fueled-service</artifactId>
-    <version>23.11.2</version>
+    <version>23.11.3</version>
     <packaging>jar</packaging>
     <name>autofueled service</name>
     <description>auto-fueled-service</description>
