@@ -1,6 +1,5 @@
 package si.davidkopriva.autofueledservice.map;
 
-import com.graphhopper.api.model.GHGeocodingEntry;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -9,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import si.davidkopriva.autofueledservice.map.entity.GHRoute;
+import si.davidkopriva.autofueledservice.map.entity.NominatimGeocode;
 
 @RestController
 @RequestMapping("api/map")
@@ -22,11 +22,13 @@ public class MapController {
   }
 
   @GetMapping("/geocoding")
-  public ResponseEntity<List<GHGeocodingEntry>> getGeocoding(@RequestParam String address) {
+  public ResponseEntity<List<NominatimGeocode>> getGeocoding(@RequestParam String address) {
 
-    List<GHGeocodingEntry> addresses = mapService.getGeocoding(address);
+    List<NominatimGeocode> addresses = mapService.getGeocodeSearch(address);
 
-    if (addresses.isEmpty()) {
+    if (addresses == null) {
+      return ResponseEntity.internalServerError().build();
+    } else if (addresses.isEmpty()) {
       return ResponseEntity.noContent().build();
     } else {
       return ResponseEntity.ok(addresses);
@@ -34,14 +36,16 @@ public class MapController {
   }
 
   @GetMapping("/geocoding/reverse")
-  public ResponseEntity<List<GHGeocodingEntry>> getReverseGeocoding(
-      @RequestParam double lat, @RequestParam double lon) {
-    List<GHGeocodingEntry> addresses = mapService.getReverseGeocoding(lat, lon);
+  public ResponseEntity<NominatimGeocode> getReverseGeocoding(
+      @RequestParam String lat,
+      @RequestParam String lon,
+      @RequestParam(required = false, defaultValue = "10") String zoom) {
+    NominatimGeocode location = mapService.getReverseGeocoding(lat, lon, zoom);
 
-    if (addresses.isEmpty()) {
+    if (location == null) {
       return ResponseEntity.noContent().build();
     } else {
-      return ResponseEntity.ok(addresses);
+      return ResponseEntity.ok(location);
     }
   }
 
