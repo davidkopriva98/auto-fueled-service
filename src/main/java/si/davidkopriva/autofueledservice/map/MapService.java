@@ -96,6 +96,7 @@ public class MapService {
     builder.addQueryParameter("lat", lat);
     builder.addQueryParameter("lon", lon);
     builder.addQueryParameter("zoom", zoom);
+    builder.addQueryParameter("accept-language", "sl");
     builder.addQueryParameter("format", "jsonv2");
 
     Request request = new Request.Builder().url(builder.build()).build();
