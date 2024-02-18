@@ -15,4 +15,17 @@ public final class NominatimGeocode {
 
   @SerializedName("display_name")
   private String displayName;
+
+  @SerializedName("address")
+  private Address address;
+
+  @Getter
+  @Setter
+  @NoArgsConstructor
+  public static class Address {
+    private String country;
+
+    @SerializedName("country_code")
+    private String countryCode;
+  }
 }
