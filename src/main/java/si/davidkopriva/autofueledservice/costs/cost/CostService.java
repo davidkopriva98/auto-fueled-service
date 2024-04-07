@@ -21,16 +21,11 @@ public class CostService {
 
   private final CostRepository costRepository;
   private final CostItemRepository costItemRepository;
-  private final SecurityExpressionHandler webSecurityExpressionHandler;
 
   @Autowired
-  public CostService(
-      CostRepository costRepository,
-      CostItemRepository costItemRepository,
-      SecurityExpressionHandler webSecurityExpressionHandler) {
+  public CostService(CostRepository costRepository, CostItemRepository costItemRepository) {
     this.costRepository = costRepository;
     this.costItemRepository = costItemRepository;
-    this.webSecurityExpressionHandler = webSecurityExpressionHandler;
   }
 
   public CostsResponseDto getAllCostsByVehicle(
