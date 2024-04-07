@@ -1,0 +1,107 @@
+package si.davidkopriva.autofueledservice.costs.cost;
+
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.security.access.expression.SecurityExpressionHandler;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import si.davidkopriva.autofueledservice.costs.cost.entity.CostEntityDto;
+import si.davidkopriva.autofueledservice.costs.cost.entity.CostsResponseDto;
+import si.davidkopriva.autofueledservice.costs.costitem.CostItemRepository;
+import si.davidkopriva.autofueledservice.costs.costitem.entity.CostItemDto;
+import si.davidkopriva.autofueledservice.costs.entity.CostEntity;
+import si.davidkopriva.autofueledservice.costs.entity.CostItemEntity;
+import si.davidkopriva.autofueledservice.exception.ResourceNotFoundException;
+
+@Service("costService")
+public class CostService {
+
+  private final CostRepository costRepository;
+  private final CostItemRepository costItemRepository;
+  private final SecurityExpressionHandler webSecurityExpressionHandler;
+
+  @Autowired
+  public CostService(
+      CostRepository costRepository,
+      CostItemRepository costItemRepository,
+      SecurityExpressionHandler webSecurityExpressionHandler) {
+    this.costRepository = costRepository;
+    this.costItemRepository = costItemRepository;
+    this.webSecurityExpressionHandler = webSecurityExpressionHandler;
+  }
+
+  public CostsResponseDto getAllCostsByVehicle(
+      long vehicleId, String searchKey, Integer type, int page, int pageSize) {
+
+    Sort sort = Sort.by("date");
+    sort = sort.descending();
+    Pageable pageable = PageRequest.of(page, pageSize, sort);
+
+    List<CostEntityDto> costs = List.of();
+    int currentCounts = 0;
+    int costsCounts = costRepository.countCostEntitiesByVehicleId(vehicleId);
+
+    if (!searchKey.isBlank() && type != null) {
+      // todo
+    } else if (!searchKey.isBlank()) {
+      costs =
+          costRepository
+              .findCostEntitiesByVehicleIdAndNameContainsIgnoreCase(vehicleId, searchKey, pageable)
+              .stream()
+              .map(CostEntityDto::new)
+              .toList();
+      currentCounts =
+          costRepository.countCostEntitiesByVehicleIdAndNameContainsIgnoreCase(
+              vehicleId, searchKey);
+    } else if (type != null) {
+      costs =
+          costRepository
+              .findCostEntitiesByVehicleIdAndCostTypeIdEquals(vehicleId, type, pageable)
+              .stream()
+              .map(CostEntityDto::new)
+              .toList();
+      currentCounts =
+          costRepository.countCostEntitiesByVehicleIdAndCostTypeIdEquals(vehicleId, type);
+    } else {
+      costs =
+          costRepository.findCostEntitiesByVehicleId(vehicleId, pageable).stream()
+              .map(CostEntityDto::new)
+              .toList();
+      currentCounts = costsCounts;
+    }
+
+    return new CostsResponseDto(costs, page, pageSize, currentCounts, costsCounts);
+  }
+
+  public CostEntityDto getCost(long costId) throws ResourceNotFoundException {
+    CostEntity costEntity =
+        this.costRepository
+            .findById(costId)
+            .orElseThrow(() -> new ResourceNotFoundException("Vehicle not found"));
+    return new CostEntityDto(costEntity);
+  }
+
+  @Transactional
+  public CostEntityDto saveCost(long vehicleId, CostEntityDto costEntityDto) {
+    List<CostItemDto> costItems = costEntityDto.costItems();
+
+    CostEntity costEntity = new CostEntity(vehicleId, costEntityDto);
+    CostEntity savedCostEntity = costRepository.save(costEntity);
+
+    if (costItems != null && !costItems.isEmpty()) {
+      for (CostItemDto costItem : costItems) {
+        CostItemEntity costItemEntity = new CostItemEntity(savedCostEntity, costItem);
+        savedCostEntity.getCostItems().add(costItemRepository.save(costItemEntity));
+      }
+    }
+
+    return new CostEntityDto(savedCostEntity);
+  }
+
+  public void deleteCost(long costId) {
+    costRepository.deleteById(costId);
+  }
+}
