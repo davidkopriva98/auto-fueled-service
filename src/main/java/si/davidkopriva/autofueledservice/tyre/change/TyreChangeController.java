@@ -43,7 +43,7 @@ public class TyreChangeController {
     return ResponseEntity.status(HttpStatus.CREATED).body(tyreChangeEntity.getId());
   }
 
-  /*  @PutMapping("/{tyreChangeId}")
+  @PutMapping("/{tyreChangeId}")
   public ResponseEntity<Long> updateTyreChange(
       @PathVariable long vehicleId,
       @PathVariable long tyreChangeId,
@@ -52,43 +52,8 @@ public class TyreChangeController {
     tyreChangeDto.setId(tyreChangeId);
     tyreChangeDto.setVehicleId(vehicleId);
 
-    TyreChangeEntity originalEntity =
-        tyreChangeRepository
-            .findById(tyreChangeId)
-            .orElseThrow(() -> new ResourceNotFoundException("Tyre change not found"));
+    TyreChangeEntity updated = advancedTyreChangeService.updateTyreChange(tyreChangeDto);
 
-    int diffKilometres = tyreChangeDto.getKilometres() - originalEntity.getKilometres();
-
-    for (TyreSwapDto tyreSwapDto : tyreChangeDto.getTyreChangeDetails()) {
-      TyreEntity tyre =
-          tyreRepository
-              .findById(tyreSwapDto.getFromTyre().getId())
-              .orElseThrow(() -> new ResourceNotFoundException("Tyre not found"));
-      tyre.setDistanceDriven(tyre.getDistanceDriven() + diffKilometres);
-      tyreRepository.save(tyre);
-    }
-
-    TyreChangeEntity tyreChangeEntity = new TyreChangeEntity(tyreChangeDto);
-    TyreChangeEntity updated = tyreChangeRepository.save(tyreChangeEntity);
-
-    for (TyreSwapDto tyreSwapDto : tyreChangeDto.getTyreChangeDetails()) {
-      if (originalEntity.getTyreChangeDetails().stream()
-              .filter(
-                  orig ->
-                      Objects.equals(orig.getToTyre().getId(), tyreSwapDto.getToTyre().getId())
-                          && Objects.equals(
-                              orig.getFromTyre().getId(), tyreSwapDto.getFromTyre().getId())
-                          && Objects.equals(
-                              orig.getTyreChange().getId(), tyreSwapDto.getTyreChangeId()))
-              .toList()
-              .size()
-          == 0) {
-        TyreSwapEntity tyreSwapEntity = new TyreSwapEntity(tyreSwapDto);
-        tyreSwapEntity.setTyreChange(tyreChangeEntity);
-        tyreSwapRepository.save(tyreSwapEntity);
-      }
-    }
-
-    return ResponseEntity.status(HttpStatus.OK).body(updated.getId());
-  }*/
+    return ResponseEntity.status(HttpStatus.CREATED).body(updated.getId());
+  }
 }
