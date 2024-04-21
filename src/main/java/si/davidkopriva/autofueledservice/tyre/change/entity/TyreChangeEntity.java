@@ -28,6 +28,9 @@ public class TyreChangeEntity {
   @Column(nullable = false)
   private int odo;
 
+  @Column(nullable = false)
+  private int trip;
+
   @Column private String location;
 
   @ManyToOne
@@ -63,6 +66,7 @@ public class TyreChangeEntity {
     }
     this.date = OffsetDateTime.parse(tyreChangeDto.getDate());
     this.odo = tyreChangeDto.getOdo();
+    this.trip = tyreChangeDto.getTrip();
     this.location = tyreChangeDto.getLocation();
     VehicleEntity vehicleEntity = new VehicleEntity();
     vehicleEntity.setId(tyreChangeDto.getVehicleId());
