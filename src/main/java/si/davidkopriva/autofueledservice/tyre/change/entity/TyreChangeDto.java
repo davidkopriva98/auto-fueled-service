@@ -15,6 +15,7 @@ public class TyreChangeDto extends MetaDataDto {
   private Long id;
   private String date;
   private int odo;
+  private int trip;
   private long vehicleId;
   private String description;
   private String location;
@@ -24,6 +25,7 @@ public class TyreChangeDto extends MetaDataDto {
     this.id = tyreChangeEntity.getId();
     this.date = tyreChangeEntity.getDate().toString();
     this.odo = tyreChangeEntity.getOdo();
+    this.trip = tyreChangeEntity.getTrip();
     this.vehicleId = tyreChangeEntity.getVehicle().getId();
     this.description = tyreChangeEntity.getDescription();
     this.location = tyreChangeEntity.getLocation();
