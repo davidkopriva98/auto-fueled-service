@@ -1,11 +1,11 @@
 package si.davidkopriva.autofueledservice.costs.cost;
 
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.access.expression.SecurityExpressionHandler;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import si.davidkopriva.autofueledservice.costs.cost.entity.CostEntityDto;
@@ -85,13 +85,17 @@ public class CostService {
 
     CostEntity costEntity = new CostEntity(vehicleId, costEntityDto);
     CostEntity savedCostEntity = costRepository.save(costEntity);
+    List<CostItemEntity> savedCostItems = new ArrayList<>();
 
     if (costItems != null && !costItems.isEmpty()) {
       for (CostItemDto costItem : costItems) {
         CostItemEntity costItemEntity = new CostItemEntity(savedCostEntity, costItem);
-        savedCostEntity.getCostItems().add(costItemRepository.save(costItemEntity));
+        CostItemEntity savedCostItemEntity = costItemRepository.save(costItemEntity);
+        savedCostItems.add(savedCostItemEntity);
       }
     }
+
+    savedCostEntity.setCostItems(savedCostItems);
 
     return new CostEntityDto(savedCostEntity);
   }
