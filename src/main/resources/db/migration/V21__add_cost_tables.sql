@@ -68,3 +68,7 @@ insert into cost_type (name)
 VALUES ('servis');
 insert into cost_type (name)
 VALUES ('dodatna oprema');
+insert into cost_type (name)
+VALUES ('pnevmatike');
+insert into cost_type (name)
+VALUES ('vulkanizer');
