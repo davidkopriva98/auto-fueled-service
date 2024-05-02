@@ -22,4 +22,10 @@ public interface CostRepository extends JpaRepository<CostEntity, Long> {
 
   List<CostEntity> findCostEntitiesByVehicleIdAndCostTypeIdEquals(
       long vehicleId, long costType, Pageable pageable);
+
+  List<CostEntity> findCostEntitiesByVehicleIdAndNameContainsIgnoreCaseAndCostTypeIdEquals(
+      long vehicleId, String name, long costType, Pageable pageable);
+
+  int countCostEntitiesByVehicleIdAndNameContainsIgnoreCaseAndCostTypeIdEquals(
+      long vehicleId, String name, long costType);
 }
