@@ -1,5 +1,7 @@
 package si.davidkopriva.autofueledservice.consumption;
 
+import java.util.List;
+import java.util.OptionalDouble;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -8,9 +10,6 @@ import si.davidkopriva.autofueledservice.consumption.entity.ConsumptionEntity;
 import si.davidkopriva.autofueledservice.consumption.entity.ConsumptionStatisticsDto;
 import si.davidkopriva.autofueledservice.exception.ResourceNotFoundException;
 import si.davidkopriva.autofueledservice.stop.entity.StopEntity;
-
-import java.util.List;
-import java.util.OptionalDouble;
 
 @Service("simpleConsumption")
 public class SimpleConsumptionService {
@@ -42,7 +41,7 @@ public class SimpleConsumptionService {
         return consumptionRepository.countAllByVehicleId(vehicleId);
     }
 
-    public List<ConsumptionEntity> getAllConsumptionsWithPageable(long vehicleId, Pageable pageable) {
+    public List<ConsumptionEntity>  getAllConsumptionsWithPageable(long vehicleId, Pageable pageable) {
         return consumptionRepository.findByVehicleId(vehicleId, pageable);
     }
 
