@@ -40,7 +40,16 @@ public class CostService {
     int costsCounts = costRepository.countCostEntitiesByVehicleId(vehicleId);
 
     if (!searchKey.isBlank() && type != null) {
-      // todo
+      costs =
+          costRepository
+              .findCostEntitiesByVehicleIdAndNameContainsIgnoreCaseAndCostTypeIdEquals(
+                  vehicleId, searchKey, type, pageable)
+              .stream()
+              .map(CostEntityDto::new)
+              .toList();
+      currentCounts =
+          costRepository.countCostEntitiesByVehicleIdAndNameContainsIgnoreCaseAndCostTypeIdEquals(
+              vehicleId, searchKey, type);
     } else if (!searchKey.isBlank()) {
       costs =
           costRepository
