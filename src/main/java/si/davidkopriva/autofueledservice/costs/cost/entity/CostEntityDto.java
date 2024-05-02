@@ -3,7 +3,6 @@ package si.davidkopriva.autofueledservice.costs.cost.entity;
 import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.List;
-import org.postgresql.geometric.PGpoint;
 import si.davidkopriva.autofueledservice.costs.costitem.entity.CostItemDto;
 import si.davidkopriva.autofueledservice.costs.entity.CostEntity;
 import si.davidkopriva.autofueledservice.costs.entity.CostTypeEntity;
@@ -12,27 +11,41 @@ public record CostEntityDto(
     Long id,
     String name,
     String location,
-    PGpoint latLon,
+    Double latitude,
+    Double longitude,
     OffsetDateTime date,
     String description,
     CostTypeEntity costType,
     Double sumPrice,
     Integer odo,
-    List<CostItemDto> costItems) {
+    Double refundAmount,
+    String refundDate,
+    List<CostItemDto> costItems,
+    String createdBy,
+    String modifiedBy,
+    String createdAt,
+    String modifiedAt) {
 
   public CostEntityDto(CostEntity costEntity) {
     this(
         costEntity.getId(),
         costEntity.getName(),
         costEntity.getLocation(),
-        costEntity.getLatLon(),
+        costEntity.getLatLon() != null ? costEntity.getLatLon().x : null,
+        costEntity.getLatLon() != null ? costEntity.getLatLon().y : null,
         costEntity.getDate(),
         costEntity.getDescription(),
         costEntity.getCostType(),
         costEntity.getSumPrice(),
         costEntity.getOdo(),
+        costEntity.getRefundAmount(),
+        costEntity.getRefundDate() != null ? costEntity.getRefundDate().toString() : null,
         costEntity.getCostItems() != null
             ? costEntity.getCostItems().stream().map(CostItemDto::new).toList()
-            : Collections.emptyList());
+            : Collections.emptyList(),
+        costEntity.getCreatedBy(),
+        costEntity.getModifiedBy(),
+        costEntity.getCreatedAt() != null ? costEntity.getCreatedAt().toString() : null,
+        costEntity.getModifiedAt() != null ? costEntity.getModifiedAt().toString() : null);
   }
 }
