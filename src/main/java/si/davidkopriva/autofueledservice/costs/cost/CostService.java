@@ -100,6 +100,40 @@ public class CostService {
     return new CostEntityDto(savedCostEntity);
   }
 
+  @Transactional
+  public CostEntityDto updateCost(long vehicleId, long costId, CostEntityDto costEntityDto) {
+    List<CostItemDto> costItems = costEntityDto.costItems();
+    List<Long> costItemsId = costItems.stream().map(CostItemDto::id).toList();
+
+    CostEntity costEntity = new CostEntity(vehicleId, costEntityDto);
+    costEntity.setId(costId);
+
+    CostEntity updatedCostEntity = costRepository.save(costEntity);
+    List<CostItemEntity> updatedCostItems = new ArrayList<>();
+
+    List<CostItemEntity> originalCostItems = costItemRepository.findAllByPartOfCostId(costId);
+
+    List<Long> removedOriginalCostItems =
+        originalCostItems.stream()
+            .map(CostItemEntity::getId)
+            .filter(id -> !costItemsId.contains(id))
+            .toList();
+
+    removedOriginalCostItems.forEach(costItemRepository::deleteById);
+
+    if (!costItems.isEmpty()) {
+      for (CostItemDto costItem : costItems) {
+        CostItemEntity costItemEntity = new CostItemEntity(updatedCostEntity, costItem);
+        CostItemEntity savedCostItemEntity = costItemRepository.save(costItemEntity);
+        updatedCostItems.add(savedCostItemEntity);
+      }
+    }
+
+    updatedCostEntity.setCostItems(updatedCostItems);
+
+    return new CostEntityDto(updatedCostEntity);
+  }
+
   public void deleteCost(long costId) {
     costRepository.deleteById(costId);
   }
