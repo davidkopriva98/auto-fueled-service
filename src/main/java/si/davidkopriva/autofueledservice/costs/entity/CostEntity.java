@@ -76,6 +76,16 @@ public class CostEntity {
       updatable = false)
   private OffsetDateTime modifiedAt;
 
+  @Column(name = "refund_amount")
+  private Double refundAmount;
+
+  @Column(
+      columnDefinition = "TIMESTAMP WITH TIME ZONE",
+      name = "refund_date",
+      insertable = false,
+      updatable = false)
+  private OffsetDateTime refundDate;
+
   @OneToMany(mappedBy = "partOfCost")
   @OrderBy("name DESC")
   private List<CostItemEntity> costItems;
@@ -87,12 +97,21 @@ public class CostEntity {
     this.id = costEntityDto.id();
     this.name = costEntityDto.name();
     this.location = costEntityDto.location();
-    this.latLon = costEntityDto.latLon();
+    if (costEntityDto.latitude() != null && costEntityDto.longitude() != null) {
+      this.latLon = new PGpoint(costEntityDto.latitude(), costEntityDto.longitude());
+    }
     this.date = costEntityDto.date();
     this.description = costEntityDto.description();
     this.costType = costEntityDto.costType();
     this.sumPrice = costEntityDto.sumPrice();
     this.odo = costEntityDto.odo();
-    // this.costItems = costEntityDto.costItems();
+
+    this.modifiedBy = costEntityDto.modifiedBy();
+    this.createdBy = costEntityDto.createdBy();
+
+    this.refundAmount = costEntityDto.refundAmount();
+    if (costEntityDto.refundDate() != null) {
+      this.refundDate = OffsetDateTime.parse(costEntityDto.refundDate());
+    }
   }
 }
