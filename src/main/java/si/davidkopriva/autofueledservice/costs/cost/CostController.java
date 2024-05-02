@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -34,7 +35,8 @@ public class CostController {
       @RequestParam(required = false) Integer type,
       @RequestParam int page,
       @RequestParam int pageSize) {
-    CostsResponseDto costsResponseDto = costService.getAllCostsByVehicle(vehicleId, searchKey, type, page, pageSize);
+    CostsResponseDto costsResponseDto =
+        costService.getAllCostsByVehicle(vehicleId, searchKey, type, page, pageSize);
     return ResponseEntity.ok(costsResponseDto);
   }
 
@@ -49,6 +51,15 @@ public class CostController {
   public ResponseEntity<CostEntityDto> saveNewCost(
       @PathVariable long vehicleId, @RequestBody CostEntityDto costEntityDto) {
     CostEntityDto savedCost = costService.saveCost(vehicleId, costEntityDto);
+    return ResponseEntity.ok(savedCost);
+  }
+
+  @PutMapping("/{costId}")
+  public ResponseEntity<CostEntityDto> updateCost(
+      @PathVariable long vehicleId,
+      @PathVariable long costId,
+      @RequestBody CostEntityDto costEntityDto) {
+    CostEntityDto savedCost = costService.updateCost(vehicleId, costId, costEntityDto);
     return ResponseEntity.ok(savedCost);
   }
 
