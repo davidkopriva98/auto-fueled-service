@@ -1,0 +1,128 @@
+package si.davidkopriva.autofueledservice.minio;
+
+import io.minio.BucketExistsArgs;
+import io.minio.GetObjectArgs;
+import io.minio.ListObjectsArgs;
+import io.minio.MakeBucketArgs;
+import io.minio.MinioClient;
+import io.minio.PutObjectArgs;
+import io.minio.RemoveObjectArgs;
+import io.minio.Result;
+import io.minio.errors.MinioException;
+import io.minio.messages.Item;
+import java.io.InputStream;
+import java.util.List;
+import java.util.stream.StreamSupport;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+import si.davidkopriva.autofueledservice.minio.entity.MinioItemNameDto;
+
+@Service
+public class MinioService {
+
+  private static final String ENDPOINT = "http://minio:9000";
+
+  @Value("${minio.username}")
+  private String username;
+
+  @Value("${minio.password}")
+  private String password;
+
+  @Value("${minio.bucket}")
+  private String bucket;
+
+  private MinioClient createMinioClient() {
+    return MinioClient.builder().endpoint(ENDPOINT).credentials(username, password).build();
+  }
+
+  public ResponseEntity<Object> uploadFile(MultipartFile file, String fileName, String directory) {
+
+    try (MinioClient minioClient = createMinioClient()) {
+      createBucketIfNotExists(minioClient);
+      saveFile(
+          minioClient,
+          directory + "/" + fileName,
+          file.getInputStream(),
+          file.getSize(),
+          file.getContentType());
+      return ResponseEntity.ok().build();
+    } catch (Exception e) {
+      return ResponseEntity.internalServerError().build();
+    }
+  }
+
+  protected InputStream downloadFile(String fileName) {
+    try (MinioClient minioClient = createMinioClient()) {
+      return minioClient.getObject(GetObjectArgs.builder().bucket(bucket).object(fileName).build());
+    } catch (Exception e) {
+      return null;
+    }
+  }
+
+  public ResponseEntity<Object> deleteFile(String fileName) {
+    try (MinioClient minioClient = createMinioClient()) {
+      minioClient.removeObject(RemoveObjectArgs.builder().bucket(bucket).object(fileName).build());
+      return ResponseEntity.accepted().build();
+    } catch (Exception e) {
+      return ResponseEntity.internalServerError().build();
+    }
+  }
+
+  public List<MinioItemNameDto> getDirFiles(String directory) {
+    try (MinioClient minioClient = createMinioClient()) {
+      if (checkIfBucketExists(minioClient)) {
+        Iterable<Result<Item>> iterable =
+            minioClient.listObjects(
+                ListObjectsArgs.builder().bucket(bucket).prefix(directory).recursive(true).build());
+        return StreamSupport.stream(iterable.spliterator(), false)
+            .map(
+                itemResult -> {
+                  try {
+                    return new MinioItemNameDto(itemResult.get());
+                  } catch (Exception e) {
+                    throw new RuntimeException(e);
+                  }
+                })
+            .toList();
+      }
+      return List.of();
+    } catch (Exception e) {
+      return List.of();
+    }
+  }
+
+  private void saveFile(
+      MinioClient minioClient, String objectName, InputStream file, long size, String contentType)
+      throws Exception {
+    try {
+      minioClient.putObject(
+          PutObjectArgs.builder().bucket(bucket).object(objectName).stream(file, size, -1)
+              .contentType(contentType)
+              .build());
+    } catch (MinioException e) {
+      System.out.println("Error occurred: " + e);
+      throw e;
+    }
+  }
+
+  private boolean checkIfBucketExists(MinioClient minioClient) {
+    try {
+      return minioClient.bucketExists(BucketExistsArgs.builder().bucket(bucket).build());
+    } catch (Exception e) {
+
+      return false;
+    }
+  }
+
+  private void createBucketIfNotExists(MinioClient minioClient) {
+    try {
+      boolean found = checkIfBucketExists(minioClient);
+      if (!found) {
+        minioClient.makeBucket(MakeBucketArgs.builder().bucket(bucket).build());
+      }
+    } catch (Exception ignored) {
+    }
+  }
+}
