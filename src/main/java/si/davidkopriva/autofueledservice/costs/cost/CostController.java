@@ -1,5 +1,6 @@
 package si.davidkopriva.autofueledservice.costs.cost;
 
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
@@ -13,19 +14,25 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import si.davidkopriva.autofueledservice.costs.cost.entity.CostDetailsResponseDto;
 import si.davidkopriva.autofueledservice.costs.cost.entity.CostEntityDto;
 import si.davidkopriva.autofueledservice.costs.cost.entity.CostsResponseDto;
 import si.davidkopriva.autofueledservice.exception.ResourceNotFoundException;
+import si.davidkopriva.autofueledservice.minio.MinioService;
+import si.davidkopriva.autofueledservice.minio.entity.MinioItemNameDto;
 
 @RestController
 @RequestMapping("/api/vehicle/{vehicleId}/costs/cost")
 public class CostController {
 
   private final CostService costService;
+  private final MinioService minioService;
 
   @Autowired
-  public CostController(@Qualifier("costService") CostService costService) {
+  public CostController(
+      @Qualifier("costService") CostService costService, MinioService minioService) {
     this.costService = costService;
+    this.minioService = minioService;
   }
 
   @GetMapping()
@@ -41,10 +48,11 @@ public class CostController {
   }
 
   @GetMapping("/{costId}")
-  public ResponseEntity<CostEntityDto> getVehiclesCost(
+  public ResponseEntity<CostDetailsResponseDto> getVehiclesCost(
       @PathVariable long vehicleId, @PathVariable long costId) throws ResourceNotFoundException {
     CostEntityDto cost = costService.getCost(costId);
-    return ResponseEntity.ok(cost);
+    List<MinioItemNameDto> items = minioService.getDirFiles("cost/" + costId);
+    return ResponseEntity.ok(new CostDetailsResponseDto(cost, items));
   }
 
   @PostMapping()
@@ -67,6 +75,12 @@ public class CostController {
   public ResponseEntity<Object> deleteCost(
       @PathVariable long vehicleId, @PathVariable long costId) {
     costService.deleteCost(costId);
+    minioService
+        .getDirFiles("cost/" + costId)
+        .forEach(
+            minioItemNameDto -> {
+              minioService.deleteFile(minioItemNameDto.name());
+            });
     return ResponseEntity.status(HttpStatus.ACCEPTED).build();
   }
 }
