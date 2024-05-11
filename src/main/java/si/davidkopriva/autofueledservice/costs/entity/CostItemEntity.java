@@ -29,7 +29,7 @@ public class CostItemEntity {
   private String name;
 
   @Column(nullable = false)
-  private int quantity;
+  private Double quantity;
 
   @Column private Double price;
 
