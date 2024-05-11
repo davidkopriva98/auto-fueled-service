@@ -3,7 +3,7 @@ package si.davidkopriva.autofueledservice.costs.costitem.entity;
 import si.davidkopriva.autofueledservice.costs.entity.CostItemEntity;
 
 public record CostItemDto(
-    Long id, String name, int quantity, Double price, Double sumPrice, String description) {
+    Long id, String name, Double quantity, Double price, Double sumPrice, String description) {
 
   public CostItemDto(CostItemEntity costItemEntity) {
     this(

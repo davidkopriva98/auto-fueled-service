@@ -57,6 +57,11 @@
       <groupId>org.flywaydb</groupId>
     </dependency>
 
+    <dependency>
+      <artifactId>minio</artifactId>
+      <groupId>io.minio</groupId>
+      <version>8.5.10</version>
+    </dependency>
 
     <dependency>
       <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
@@ -84,6 +89,6 @@
     <java.version>19</java.version>
   </properties>
 
-  <version>24.5.0</version>
+  <version>24.5.1</version>
 
 </project>
