@@ -10,6 +10,7 @@ import io.minio.RemoveObjectArgs;
 import io.minio.Result;
 import io.minio.errors.MinioException;
 import io.minio.messages.Item;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 import java.util.stream.StreamSupport;
@@ -21,6 +22,8 @@ import si.davidkopriva.autofueledservice.minio.entity.MinioItemNameDto;
 
 @Service
 public class MinioService {
+
+  public static final String IMAGE_FILE_NAME = "image";
 
   private static final String ENDPOINT = "http://minio:9000";
 
@@ -38,22 +41,31 @@ public class MinioService {
   }
 
   public ResponseEntity<Object> uploadFile(MultipartFile file, String fileName, String directory) {
+    try {
+      return uploadFile(
+          file.getInputStream(), file.getSize(), file.getContentType(), fileName, directory);
+    } catch (IOException e) {
+      return ResponseEntity.internalServerError().build();
+    }
+  }
+
+  public ResponseEntity<Object> uploadFile(
+      InputStream inputStream,
+      long sizeInBytes,
+      String contentType,
+      String fileName,
+      String directory) {
 
     try (MinioClient minioClient = createMinioClient()) {
       createBucketIfNotExists(minioClient);
-      saveFile(
-          minioClient,
-          directory + "/" + fileName,
-          file.getInputStream(),
-          file.getSize(),
-          file.getContentType());
+      saveFile(minioClient, directory + "/" + fileName, inputStream, sizeInBytes, contentType);
       return ResponseEntity.ok().build();
     } catch (Exception e) {
       return ResponseEntity.internalServerError().build();
     }
   }
 
-  protected InputStream downloadFile(String fileName) {
+  public InputStream downloadFile(String fileName) {
     try (MinioClient minioClient = createMinioClient()) {
       return minioClient.getObject(GetObjectArgs.builder().bucket(bucket).object(fileName).build());
     } catch (Exception e) {
