@@ -1,5 +1,7 @@
 package si.davidkopriva.autofueledservice.costs.cost.entity;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.List;
@@ -7,6 +9,7 @@ import si.davidkopriva.autofueledservice.costs.costitem.entity.CostItemDto;
 import si.davidkopriva.autofueledservice.costs.entity.CostEntity;
 import si.davidkopriva.autofueledservice.costs.entity.CostTypeEntity;
 
+@JsonInclude(Include.NON_NULL)
 public record CostEntityDto(
     Long id,
     String name,

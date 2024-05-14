@@ -59,7 +59,7 @@ public class VehicleEntity {
     this.id = vehicleDto.getId();
     this.make = vehicleDto.getMake();
     this.model = vehicleDto.getModel();
-    this.image = vehicleDto.getImage();
+    // this.image = vehicleDto.getImage();
 
     this.createdBy = vehicleDto.getCreatedBy();
     this.modifiedBy = vehicleDto.getModifiedBy();

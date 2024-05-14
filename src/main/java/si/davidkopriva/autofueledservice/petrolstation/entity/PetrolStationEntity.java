@@ -44,11 +44,7 @@ public class PetrolStationEntity {
       updatable = false)
   private OffsetDateTime modifiedAt;
 
-  @Column(
-      columnDefinition = "DATE",
-      name = "last_used",
-      insertable = false,
-      updatable = false)
+  @Column(columnDefinition = "DATE", name = "last_used", insertable = false, updatable = false)
   private Date lastUsed;
 
   public PetrolStationEntity(PetrolStationDto petrolStationDto) {
@@ -56,8 +52,5 @@ public class PetrolStationEntity {
       this.id = petrolStationDto.getId();
     }
     this.brand = petrolStationDto.getBrand();
-    if (petrolStationDto.getImage() != null) {
-      this.image = petrolStationDto.getImage();
-    }
   }
 }
