@@ -1,5 +1,7 @@
 package si.davidkopriva.autofueledservice.vehicles.entity;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -10,11 +12,17 @@ import si.davidkopriva.autofueledservice.severity.entity.SeverityDto;
 @Getter
 @Setter
 @NoArgsConstructor
-public class VehicleDto extends MetaDataDto  {
+@JsonInclude(Include.NON_NULL)
+public class VehicleDto extends MetaDataDto {
   private long id;
   private String make;
   private String model;
   private String image;
+
+  /** Used for receiving new image from UI */
+  private String newImage;
+
+  private boolean replaceImage;
 
   private String fuelType;
   private List<SeverityDto> severityDtos;
@@ -23,7 +31,6 @@ public class VehicleDto extends MetaDataDto  {
     this.id = vehicleEntity.getId();
     this.make = vehicleEntity.getMake();
     this.model = vehicleEntity.getModel();
-    this.image = vehicleEntity.getImage();
 
     this.modifiedBy = vehicleEntity.getModifiedBy();
     this.createdBy = vehicleEntity.getCreatedBy();
