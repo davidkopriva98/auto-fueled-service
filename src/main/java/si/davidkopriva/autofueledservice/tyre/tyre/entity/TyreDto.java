@@ -1,5 +1,7 @@
 package si.davidkopriva.autofueledservice.tyre.tyre.entity;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -7,6 +9,7 @@ import si.davidkopriva.autofueledservice.common.MetaDataDto;
 
 @Getter
 @Setter
+@JsonInclude(Include.NON_NULL)
 @NoArgsConstructor
 public class TyreDto extends MetaDataDto {
 
