@@ -1,5 +1,7 @@
 package si.davidkopriva.autofueledservice.stop.entity;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -9,6 +11,7 @@ import si.davidkopriva.autofueledservice.petrolstation.entity.PetrolStationDto;
 @Getter
 @Setter
 @NoArgsConstructor
+@JsonInclude(Include.NON_NULL)
 public class StopDto extends MetaDataDto {
 
   private long id;
