@@ -6,6 +6,7 @@ import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.List;
 import si.davidkopriva.autofueledservice.costs.costitem.entity.CostItemDto;
+import si.davidkopriva.autofueledservice.costs.costserviceitem.entity.CostServiceItemDto;
 import si.davidkopriva.autofueledservice.costs.entity.CostEntity;
 import si.davidkopriva.autofueledservice.costs.entity.CostTypeEntity;
 
@@ -24,6 +25,7 @@ public record CostEntityDto(
     Double refundAmount,
     String refundDate,
     List<CostItemDto> costItems,
+    List<CostServiceItemDto> costServiceItems,
     String createdBy,
     String modifiedBy,
     String createdAt,
@@ -45,6 +47,9 @@ public record CostEntityDto(
         costEntity.getRefundDate() != null ? costEntity.getRefundDate().toString() : null,
         costEntity.getCostItems() != null
             ? costEntity.getCostItems().stream().map(CostItemDto::new).toList()
+            : Collections.emptyList(),
+        costEntity.getCostServiceItems() != null
+            ? costEntity.getCostServiceItems().stream().map(CostServiceItemDto::new).toList()
             : Collections.emptyList(),
         costEntity.getCreatedBy(),
         costEntity.getModifiedBy(),
