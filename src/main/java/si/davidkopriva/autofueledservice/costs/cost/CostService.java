@@ -12,8 +12,11 @@ import si.davidkopriva.autofueledservice.costs.cost.entity.CostEntityDto;
 import si.davidkopriva.autofueledservice.costs.cost.entity.CostsResponseDto;
 import si.davidkopriva.autofueledservice.costs.costitem.CostItemRepository;
 import si.davidkopriva.autofueledservice.costs.costitem.entity.CostItemDto;
+import si.davidkopriva.autofueledservice.costs.costserviceitem.CostServiceItemRepository;
+import si.davidkopriva.autofueledservice.costs.costserviceitem.entity.CostServiceItemDto;
 import si.davidkopriva.autofueledservice.costs.entity.CostEntity;
 import si.davidkopriva.autofueledservice.costs.entity.CostItemEntity;
+import si.davidkopriva.autofueledservice.costs.entity.CostServiceItemEntity;
 import si.davidkopriva.autofueledservice.exception.ResourceNotFoundException;
 
 @Service("costService")
@@ -21,11 +24,16 @@ public class CostService {
 
   private final CostRepository costRepository;
   private final CostItemRepository costItemRepository;
+  private final CostServiceItemRepository costServiceItemRepository;
 
   @Autowired
-  public CostService(CostRepository costRepository, CostItemRepository costItemRepository) {
+  public CostService(
+      CostRepository costRepository,
+      CostItemRepository costItemRepository,
+      CostServiceItemRepository costServiceItemRepository) {
     this.costRepository = costRepository;
     this.costItemRepository = costItemRepository;
+    this.costServiceItemRepository = costServiceItemRepository;
   }
 
   public CostsResponseDto getAllCostsByVehicle(
@@ -91,10 +99,12 @@ public class CostService {
   @Transactional
   public CostEntityDto saveCost(long vehicleId, CostEntityDto costEntityDto) {
     List<CostItemDto> costItems = costEntityDto.costItems();
+    List<CostServiceItemDto> costServiceItems = costEntityDto.costServiceItems();
 
     CostEntity costEntity = new CostEntity(vehicleId, costEntityDto);
     CostEntity savedCostEntity = costRepository.save(costEntity);
     List<CostItemEntity> savedCostItems = new ArrayList<>();
+    List<CostServiceItemEntity> savedCostServiceItems = new ArrayList<>();
 
     if (costItems != null && !costItems.isEmpty()) {
       for (CostItemDto costItem : costItems) {
@@ -104,7 +114,18 @@ public class CostService {
       }
     }
 
+    if (costServiceItems != null && !costServiceItems.isEmpty()) {
+      for (CostServiceItemDto costServiceItem : costServiceItems) {
+        CostServiceItemEntity costServiceItemEntity =
+            new CostServiceItemEntity(savedCostEntity, costServiceItem);
+        CostServiceItemEntity savedCostItemEntity =
+            costServiceItemRepository.save(costServiceItemEntity);
+        savedCostServiceItems.add(savedCostItemEntity);
+      }
+    }
+
     savedCostEntity.setCostItems(savedCostItems);
+    savedCostEntity.setCostServiceItems(savedCostServiceItems);
 
     return new CostEntityDto(savedCostEntity);
   }
@@ -112,7 +133,10 @@ public class CostService {
   @Transactional
   public CostEntityDto updateCost(long vehicleId, long costId, CostEntityDto costEntityDto) {
     List<CostItemDto> costItems = costEntityDto.costItems();
+    List<CostServiceItemDto> costServiceItems = costEntityDto.costServiceItems();
+
     List<Long> costItemsId = costItems.stream().map(CostItemDto::id).toList();
+    List<Long> costServiceItemsId = costServiceItems.stream().map(CostServiceItemDto::id).toList();
 
     CostEntity costEntity = new CostEntity(vehicleId, costEntityDto);
     costEntity.setId(costId);
@@ -130,6 +154,19 @@ public class CostService {
 
     removedOriginalCostItems.forEach(costItemRepository::deleteById);
 
+    List<CostServiceItemEntity> updatedCostServiceItems = new ArrayList<>();
+
+    List<CostServiceItemEntity> originalCostServiceItems =
+        costServiceItemRepository.findAllByPartOfCostId(costId);
+
+    List<Long> removedOriginalCostServiceItems =
+        originalCostServiceItems.stream()
+            .map(CostServiceItemEntity::getId)
+            .filter(id -> !costServiceItemsId.contains(id))
+            .toList();
+
+    removedOriginalCostServiceItems.forEach(costServiceItemRepository::deleteById);
+
     if (!costItems.isEmpty()) {
       for (CostItemDto costItem : costItems) {
         CostItemEntity costItemEntity = new CostItemEntity(updatedCostEntity, costItem);
@@ -138,7 +175,18 @@ public class CostService {
       }
     }
 
+    if (!costServiceItems.isEmpty()) {
+      for (CostServiceItemDto costServiceItem : costServiceItems) {
+        CostServiceItemEntity costServiceItemEntity =
+            new CostServiceItemEntity(updatedCostEntity, costServiceItem);
+        CostServiceItemEntity savedCostItemEntity =
+            costServiceItemRepository.save(costServiceItemEntity);
+        updatedCostServiceItems.add(savedCostItemEntity);
+      }
+    }
+
     updatedCostEntity.setCostItems(updatedCostItems);
+    updatedCostEntity.setCostServiceItems(updatedCostServiceItems);
 
     return new CostEntityDto(updatedCostEntity);
   }
