@@ -90,6 +90,10 @@ public class CostEntity {
   @OrderBy("name DESC")
   private List<CostItemEntity> costItems;
 
+  @OneToMany(mappedBy = "partOfCost")
+  @OrderBy("name DESC")
+  private List<CostServiceItemEntity> costServiceItems;
+
   public CostEntity(long vehicleId, CostEntityDto costEntityDto) {
     VehicleEntity vehicleEntity = new VehicleEntity();
     vehicleEntity.setId(vehicleId);
