@@ -1,16 +1,12 @@
 package si.davidkopriva.autofueledservice.petrolstation;
 
-import static si.davidkopriva.autofueledservice.helper.Converters.convertBase64ToFile;
 import static si.davidkopriva.autofueledservice.helper.Converters.convertInputStreamToBase64;
 import static si.davidkopriva.autofueledservice.helper.EntityImage.replaceImage;
 import static si.davidkopriva.autofueledservice.helper.EntityImage.uploadImage;
 import static si.davidkopriva.autofueledservice.helper.MimeDetector.detectMime;
-import static si.davidkopriva.autofueledservice.helper.MimeDetector.getExtensionType;
 import static si.davidkopriva.autofueledservice.minio.MinioService.IMAGE_FILE_NAME;
 
 import java.io.BufferedInputStream;
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -19,7 +15,6 @@ import java.util.Optional;
 import org.apache.tika.mime.MimeTypeException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import si.davidkopriva.autofueledservice.exception.ResourceNotFoundException;
 import si.davidkopriva.autofueledservice.minio.MinioService;
@@ -144,35 +139,5 @@ public class PetrolStationController {
     }
 
     return new PetrolStationBasicDto(updated);
-  }
-
-  @PostMapping("/fix")
-  public ResponseEntity<Object> fixPetrolStationImageLocations() {
-    List<PetrolStationEntity> ps = petrolStationRepository.findByImageIsNotNull();
-
-    if (ps.isEmpty()) {
-      return ResponseEntity.noContent().build();
-    }
-
-    ps.forEach(
-        petrolStation -> {
-          String petrolStationImage = petrolStation.getImage();
-          if (petrolStationImage != null) {
-            String contentType = petrolStationImage.split(";")[0].split(":")[1];
-            String base64String = petrolStationImage.split(";")[1].split(",")[1];
-            try {
-              File file = convertBase64ToFile(base64String);
-              minioService.uploadFile(
-                  new FileInputStream(file),
-                  file.length(),
-                  contentType,
-                  IMAGE_FILE_NAME + getExtensionType(contentType),
-                  "petrol-station/" + petrolStation.getId());
-            } catch (IOException | MimeTypeException e) {
-              System.out.println("An error occurred: " + e.getMessage());
-            }
-          }
-        });
-    return ResponseEntity.accepted().build();
   }
 }
