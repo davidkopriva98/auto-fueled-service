@@ -1,16 +1,12 @@
 package si.davidkopriva.autofueledservice.vehicles;
 
-import static si.davidkopriva.autofueledservice.helper.Converters.convertBase64ToFile;
 import static si.davidkopriva.autofueledservice.helper.Converters.convertInputStreamToBase64;
 import static si.davidkopriva.autofueledservice.helper.EntityImage.replaceImage;
 import static si.davidkopriva.autofueledservice.helper.EntityImage.uploadImage;
 import static si.davidkopriva.autofueledservice.helper.MimeDetector.detectMime;
-import static si.davidkopriva.autofueledservice.helper.MimeDetector.getExtensionType;
 import static si.davidkopriva.autofueledservice.minio.MinioService.IMAGE_FILE_NAME;
 
 import java.io.BufferedInputStream;
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -141,36 +137,5 @@ public class VehicleController {
     }
 
     return ResponseEntity.ok().body(new VehicleDto(updated));
-  }
-
-  /** Moves vehicle image from DB to Minio. */
-  @PostMapping("/fix")
-  private ResponseEntity<Long> fixVehicleImageLocations() {
-    List<VehicleEntity> vehicles = vehicleRepository.findByImageIsNotNull();
-
-    if (vehicles.isEmpty()) {
-      return ResponseEntity.noContent().build();
-    }
-
-    vehicles.forEach(
-        vehicle -> {
-          String vehicleImage = vehicle.getImage();
-          if (vehicleImage != null) {
-            String contentType = vehicleImage.split(";")[0].split(":")[1];
-            String base64String = vehicleImage.split(";")[1].split(",")[1];
-            try {
-              File file = convertBase64ToFile(base64String);
-              minioService.uploadFile(
-                  new FileInputStream(file),
-                  file.length(),
-                  contentType,
-                  IMAGE_FILE_NAME + getExtensionType(contentType),
-                  "vehicle/" + vehicle.getId());
-            } catch (IOException | MimeTypeException e) {
-              System.out.println("An error occurred: " + e.getMessage());
-            }
-          }
-        });
-    return ResponseEntity.accepted().build();
   }
 }
