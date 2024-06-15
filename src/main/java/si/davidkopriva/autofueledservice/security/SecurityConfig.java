@@ -66,7 +66,8 @@ public class SecurityConfig {
             "http://localhost",
             "http://localhost:4200",
             "http://localhost:7224",
-            "https://miki-zajcek-autofueled.duckdns.org"));
+            "https://autofueled.xyz" /*,
+                                     "https://miki-zajcek-autofueled.duckdns.org"*/));
     configuration.setAllowedHeaders(Arrays.asList("Authorization", "content-type"));
     configuration.setAllowedMethods(
         Arrays.asList("GET", "POST", "PUT", "HEAD", "OPTIONS", "DELETE", "PATCH"));
