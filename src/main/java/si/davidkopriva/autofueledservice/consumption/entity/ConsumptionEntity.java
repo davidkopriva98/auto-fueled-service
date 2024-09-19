@@ -60,6 +60,9 @@ public class ConsumptionEntity {
   @Column(name = "normal_driving")
   private Boolean normalDriving;
 
+  @Column(name = "roof_box")
+  private Boolean roofBox;
+
   @Column private Double consumption;
 
   @Column private String description;
@@ -114,6 +117,7 @@ public class ConsumptionEntity {
     this.ecoDriving = consumptionDto.getEcoDriving();
     this.spiritedDriving = consumptionDto.getSpiritedDriving();
     this.normalDriving = consumptionDto.getNormalDriving();
+    this.roofBox = consumptionDto.getRoofBox();
     this.consumption = consumptionDto.getConsumption();
     this.description = consumptionDto.getDescription();
     this.sumTotalPrice = consumptionDto.getSumTotalPrice();
