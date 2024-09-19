@@ -29,6 +29,7 @@ public class ConsumptionDto extends MetaDataDto {
   private Boolean ecoDriving;
   private Boolean spiritedDriving;
   private Boolean normalDriving;
+  private Boolean roofBox;
   private Double consumption;
   private String description;
   private Double sumTotalPrice;
@@ -50,6 +51,7 @@ public class ConsumptionDto extends MetaDataDto {
     this.ecoDriving = consumptionEntity.getEcoDriving();
     this.spiritedDriving = consumptionEntity.getSpiritedDriving();
     this.normalDriving = consumptionEntity.getNormalDriving();
+    this.roofBox = consumptionEntity.getRoofBox();
     this.consumption = consumptionEntity.getConsumption();
     this.description = consumptionEntity.getDescription();
     this.sumTotalPrice = consumptionEntity.getSumTotalPrice();
