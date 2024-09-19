@@ -2,12 +2,11 @@ package si.davidkopriva.autofueledservice.consumption.entity;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import si.davidkopriva.autofueledservice.stop.entity.StopBasicDto;
-
-import java.util.List;
 
 @Getter
 @Setter
@@ -28,6 +27,7 @@ public class ConsumptionBasicDto {
   private Boolean ecoDriving;
   private Boolean spiritedDriving;
   private Boolean normalDriving;
+  private Boolean roofBox;
   private Double consumption;
   private boolean firstFuel;
   private List<StopBasicDto> stopDtos;
@@ -46,6 +46,7 @@ public class ConsumptionBasicDto {
     this.ecoDriving = consumptionEntity.getEcoDriving();
     this.spiritedDriving = consumptionEntity.getSpiritedDriving();
     this.normalDriving = consumptionEntity.getNormalDriving();
+    this.roofBox = consumptionEntity.getRoofBox();
     this.consumption = consumptionEntity.getConsumption();
     this.firstFuel = consumptionEntity.isFirstFuel();
     if (consumptionEntity.getStopEntities() != null) {
