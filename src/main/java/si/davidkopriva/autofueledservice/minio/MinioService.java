@@ -1,5 +1,8 @@
 package si.davidkopriva.autofueledservice.minio;
 
+import static si.davidkopriva.autofueledservice.helper.Converters.convertInputStreamToBase64;
+import static si.davidkopriva.autofueledservice.helper.MimeDetector.detectMime;
+
 import io.minio.BucketExistsArgs;
 import io.minio.GetObjectArgs;
 import io.minio.ListObjectsArgs;
@@ -10,9 +13,11 @@ import io.minio.RemoveObjectArgs;
 import io.minio.Result;
 import io.minio.errors.MinioException;
 import io.minio.messages.Item;
+import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.StreamSupport;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
@@ -103,6 +108,33 @@ public class MinioService {
     } catch (Exception e) {
       return List.of();
     }
+  }
+
+  private Optional<String> getVehicleImageName(List<MinioItemNameDto> allImages, Long vehicleId) {
+    return allImages.stream()
+        .map(MinioItemNameDto::name)
+        .filter(fileName -> fileName.startsWith("vehicle/" + vehicleId + "/" + IMAGE_FILE_NAME))
+        .findFirst();
+  }
+
+  public Optional<String> getVehicleImage(List<MinioItemNameDto> allImages, Long vehicleId)
+      throws IOException {
+    Optional<String> correctFileName = getVehicleImageName(allImages, vehicleId);
+    Optional<String> image = Optional.empty();
+    if (correctFileName.isPresent()) {
+      try (InputStream stream = downloadFile(correctFileName.get())) {
+        if (stream != null) {
+          BufferedInputStream buffStream = new BufferedInputStream(stream);
+          image =
+              Optional.of(
+                  "data:"
+                      + detectMime(buffStream)
+                      + ";base64,"
+                      + convertInputStreamToBase64(buffStream));
+        }
+      }
+    }
+    return image;
   }
 
   private void saveFile(
