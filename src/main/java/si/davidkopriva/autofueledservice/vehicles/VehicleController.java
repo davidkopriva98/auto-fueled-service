@@ -1,14 +1,9 @@
 package si.davidkopriva.autofueledservice.vehicles;
 
-import static si.davidkopriva.autofueledservice.helper.Converters.convertInputStreamToBase64;
 import static si.davidkopriva.autofueledservice.helper.EntityImage.replaceImage;
 import static si.davidkopriva.autofueledservice.helper.EntityImage.uploadImage;
-import static si.davidkopriva.autofueledservice.helper.MimeDetector.detectMime;
-import static si.davidkopriva.autofueledservice.minio.MinioService.IMAGE_FILE_NAME;
 
-import java.io.BufferedInputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -47,28 +42,11 @@ public class VehicleController {
     vehicleEntities.forEach(
         vehicleEntity -> {
           VehicleDto vehicleDto = new VehicleDto(vehicleEntity);
-
-          Optional<String> correctFileName =
-              images.stream()
-                  .map(MinioItemNameDto::name)
-                  .filter(
-                      fileName ->
-                          fileName.startsWith(
-                              "vehicle/" + vehicleDto.getId() + "/" + IMAGE_FILE_NAME))
-                  .findFirst();
-          if (correctFileName.isPresent()) {
-            try (InputStream stream = minioService.downloadFile(correctFileName.get())) {
-              if (stream != null) {
-                BufferedInputStream buffStream = new BufferedInputStream(stream);
-                vehicleDto.setImage(
-                    "data:"
-                        + detectMime(buffStream)
-                        + ";base64,"
-                        + convertInputStreamToBase64(buffStream));
-              }
-            } catch (IOException e) {
-              throw new RuntimeException(e);
-            }
+          try {
+            Optional<String> image = minioService.getVehicleImage(images, vehicleDto.getId());
+            image.ifPresent(vehicleDto::setImage);
+          } catch (IOException e) {
+            throw new RuntimeException(e);
           }
           vehicleDtos.add(vehicleDto);
         });
@@ -97,16 +75,10 @@ public class VehicleController {
     VehicleDto vehicleDto = new VehicleDto(vehicle);
 
     if (includeImage) {
-      try (InputStream stream =
-          minioService.downloadFile("vehicle/" + id + "/" + IMAGE_FILE_NAME)) {
-        if (stream != null) {
-          BufferedInputStream buffStream = new BufferedInputStream(stream);
-          vehicleDto.setImage(
-              "data:"
-                  + detectMime(buffStream)
-                  + ";base64,"
-                  + convertInputStreamToBase64(buffStream));
-        }
+      List<MinioItemNameDto> images = minioService.getDirFiles("vehicle");
+      try {
+        Optional<String> image = minioService.getVehicleImage(images, vehicleDto.getId());
+        image.ifPresent(vehicleDto::setImage);
       } catch (IOException ignored) {
       }
     }
