@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Optional;
 import org.apache.tika.mime.MimeTypeException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -33,6 +35,7 @@ public class VehicleController {
   }
 
   @GetMapping()
+  @Cacheable(value = "allVehicles")
   public ResponseEntity<List<VehicleDto>> getAllVehicles() {
     List<VehicleEntity> vehicleEntities = vehicleRepository.findAll(Sort.by("make", "model"));
     List<VehicleDto> vehicleDtos = new ArrayList<>();
@@ -54,6 +57,7 @@ public class VehicleController {
   }
 
   @GetMapping("/basic")
+  @Cacheable(value = "allBasicVehicles")
   public ResponseEntity<List<VehicleBasicDto>> getAllBasicVehicles() {
     List<VehicleEntity> vehicleEntities = vehicleRepository.findAll(Sort.by("make", "model"));
     List<VehicleBasicDto> vehicleDtos = new ArrayList<>();
@@ -64,6 +68,7 @@ public class VehicleController {
   }
 
   @GetMapping("/{id}")
+  @Cacheable(value = "vehicle", key = "#id + ',' + #includeImage")
   public ResponseEntity<VehicleDto> getVehicle(
       @PathVariable Long id, @RequestParam(defaultValue = "false") Boolean includeImage)
       throws ResourceNotFoundException {
@@ -87,6 +92,9 @@ public class VehicleController {
   }
 
   @PostMapping()
+  @CacheEvict(
+      value = {"allVehicles", "allBasicVehicles"},
+      allEntries = true)
   public ResponseEntity<VehicleDto> saveNewVehicle(@RequestBody VehicleDto vehicle)
       throws IOException, MimeTypeException {
     VehicleEntity vehicleEntity = vehicleRepository.save(new VehicleEntity(vehicle));
@@ -97,7 +105,10 @@ public class VehicleController {
   }
 
   @PutMapping("/{id}")
-  private ResponseEntity<VehicleDto> updateVehicle(
+  @CacheEvict(
+      value = {"allVehicles", "allBasicVehicles", "vehicle"},
+      allEntries = true)
+  public ResponseEntity<VehicleDto> updateVehicle(
       @RequestBody VehicleDto newVehicle, @PathVariable Long id)
       throws IOException, MimeTypeException {
     VehicleEntity vehicleEntity = new VehicleEntity(newVehicle);
