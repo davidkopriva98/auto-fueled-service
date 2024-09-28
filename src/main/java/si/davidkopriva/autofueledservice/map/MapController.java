@@ -2,6 +2,7 @@ package si.davidkopriva.autofueledservice.map;
 
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,6 +23,7 @@ public class MapController {
   }
 
   @GetMapping("/geocoding")
+  @Cacheable(value = "geocodeCache", key = "#address")
   public ResponseEntity<List<NominatimGeocode>> getGeocoding(@RequestParam String address) {
 
     List<NominatimGeocode> addresses = mapService.getGeocodeSearch(address);
@@ -36,6 +38,7 @@ public class MapController {
   }
 
   @GetMapping("/geocoding/reverse")
+  @Cacheable(value = "geocodeCache", key = "#lat + ',' + #lon + ',' + #zoom")
   public ResponseEntity<NominatimGeocode> getReverseGeocoding(
       @RequestParam String lat,
       @RequestParam String lon,
