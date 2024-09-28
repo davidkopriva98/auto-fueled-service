@@ -14,6 +14,8 @@ import java.util.List;
 import java.util.Optional;
 import org.apache.tika.mime.MimeTypeException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
 import si.davidkopriva.autofueledservice.exception.ResourceNotFoundException;
@@ -38,6 +40,7 @@ public class PetrolStationController {
   }
 
   @GetMapping("/{petrolStationId}")
+  @Cacheable(value = "petrolStation", key = "#petrolStationId")
   public PetrolStationDto getPetrolStation(@PathVariable long petrolStationId)
       throws ResourceNotFoundException {
     PetrolStationEntity petrolStationEntity =
@@ -62,7 +65,8 @@ public class PetrolStationController {
     return petrolStationDto;
   }
 
-  @GetMapping
+  @GetMapping()
+  @Cacheable(value = "allPetrolStations")
   public List<PetrolStationDto> getAllPetrolStations(
       @RequestParam(defaultValue = "true", required = false) String sortOnlyByBrand) {
 
@@ -111,6 +115,9 @@ public class PetrolStationController {
   }
 
   @PostMapping()
+  @CacheEvict(
+      value = {"allPetrolStations"},
+      allEntries = true)
   public PetrolStationBasicDto saveNewPetrolStation(@RequestBody PetrolStationDto petrolStationDto)
       throws IOException, MimeTypeException {
     PetrolStationEntity petrolStationEntity =
@@ -126,6 +133,9 @@ public class PetrolStationController {
   }
 
   @PutMapping("/{petrolStationId}")
+  @CacheEvict(
+      value = {"allPetrolStations", "petrolStation"},
+      allEntries = true)
   public PetrolStationBasicDto updatePetrolStation(
       @PathVariable long petrolStationId, @RequestBody PetrolStationDto petrolStationDto)
       throws IOException, MimeTypeException {

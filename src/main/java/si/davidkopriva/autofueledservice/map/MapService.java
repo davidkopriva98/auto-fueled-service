@@ -46,7 +46,11 @@ public class MapService {
     builder.addQueryParameter("q", address);
     builder.addQueryParameter("format", "jsonv2");
 
-    Request request = new Request.Builder().url(builder.build()).build();
+    Request request =
+        new Request.Builder()
+            .url(builder.build())
+            .addHeader("Referer", "https://autofueled.xyz")
+            .build();
 
     try (Response response = client.newCall(request).execute();
         ResponseBody body = response.body()) {
@@ -99,7 +103,11 @@ public class MapService {
     builder.addQueryParameter("accept-language", "sl");
     builder.addQueryParameter("format", "jsonv2");
 
-    Request request = new Request.Builder().url(builder.build()).build();
+    Request request =
+        new Request.Builder()
+            .url(builder.build())
+            .addHeader("Referer", "https://autofueled.xyz")
+            .build();
 
     try (Response response = client.newCall(request).execute();
         ResponseBody body = response.body()) {
