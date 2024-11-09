@@ -2,6 +2,7 @@ package si.davidkopriva.autofueledservice.trip.entity;
 
 import jakarta.persistence.*;
 import java.time.OffsetDateTime;
+import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -18,6 +19,12 @@ public class TripEntity {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
+  @Column(nullable = false)
+  private String name;
+
+  @Column(name = "short_name")
+  private String shortName;
+
   @Column(name = "city_driving")
   private Integer cityDriving;
 
@@ -27,12 +34,11 @@ public class TripEntity {
   @Column(name = "motorway_driving")
   private Integer motorwayDriving;
 
-  @ManyToOne
-  @JoinColumn(name = "vehicle_id")
-  private VehicleEntity vehicle;
+  @Column() private boolean temporary;
 
-  @Column()
-  private String description;
+  /*  @ManyToOne
+  @JoinColumn(name = "vehicle_id")
+  private VehicleEntity vehicle;*/
 
   @Column(name = "created_by")
   private String createdBy;
@@ -41,31 +47,31 @@ public class TripEntity {
   private String modifiedBy;
 
   @Column(
-          columnDefinition = "TIMESTAMP WITH TIME ZONE",
-          name = "created_at",
-          insertable = false,
-          updatable = false)
+      columnDefinition = "TIMESTAMP WITH TIME ZONE",
+      name = "created_at",
+      insertable = false,
+      updatable = false)
   private OffsetDateTime createdAt;
 
   @Column(
-          columnDefinition = "TIMESTAMP WITH TIME ZONE",
-          name = "modified_at",
-          insertable = false,
-          updatable = false)
+      columnDefinition = "TIMESTAMP WITH TIME ZONE",
+      name = "modified_at",
+      insertable = false,
+      updatable = false)
   private OffsetDateTime modifiedAt;
 
+  @ManyToMany(mappedBy = "savedTrips")
+  private List<VehicleEntity> linkedVehicles;
+
   public TripEntity(TripDto tripDto) {
-    if (tripDto.getId() != null) {
-      this.id = tripDto.getId();
+    if (tripDto.id() != null) {
+      this.id = tripDto.id();
     }
-    this.cityDriving = tripDto.getCityDriving();
-    this.ruralDriving = tripDto.getRuralDriving();
-    this.motorwayDriving = tripDto.getMotorwayDriving();
-    this.description = tripDto.getDescription();
-    VehicleEntity vehicleEntity = new VehicleEntity();
-    vehicleEntity.setId(tripDto.getVehicleId());
-    this.vehicle = vehicleEntity;
-    this.modifiedBy = tripDto.getModifiedBy();
-    this.createdBy = tripDto.getCreatedBy();
+    this.name = tripDto.name();
+    this.shortName = tripDto.shortName();
+    this.cityDriving = tripDto.cityDriving();
+    this.ruralDriving = tripDto.ruralDriving();
+    this.motorwayDriving = tripDto.motorwayDriving();
+    this.temporary = tripDto.temporary();
   }
 }
