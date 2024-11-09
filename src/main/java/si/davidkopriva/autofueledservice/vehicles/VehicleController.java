@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.*;
 import si.davidkopriva.autofueledservice.exception.ResourceNotFoundException;
 import si.davidkopriva.autofueledservice.minio.MinioService;
 import si.davidkopriva.autofueledservice.minio.entity.MinioItemNameDto;
+import si.davidkopriva.autofueledservice.trip.entity.TripDto;
+import si.davidkopriva.autofueledservice.trip.entity.TripEntity;
 import si.davidkopriva.autofueledservice.vehicles.entity.VehicleBasicDto;
 import si.davidkopriva.autofueledservice.vehicles.entity.VehicleDto;
 import si.davidkopriva.autofueledservice.vehicles.entity.VehicleEntity;
@@ -67,6 +69,39 @@ public class VehicleController {
     return ResponseEntity.ok(vehicleDtos);
   }
 
+  @PostMapping("/{vehicleId}/trips")
+  public ResponseEntity<Integer> connectTripToVehicle(
+      @PathVariable long vehicleId, @RequestBody List<Long> tripIds)
+      throws ResourceNotFoundException {
+    Optional<VehicleEntity> vehicle = vehicleRepository.findById(vehicleId);
+    if (vehicle.isPresent()) {
+      List<TripEntity> connectedTrips = new ArrayList<>(vehicle.get().getSavedTrips());
+      tripIds.forEach(
+          tripId -> {
+            TripEntity tripEntity = new TripEntity();
+            tripEntity.setId(tripId);
+            connectedTrips.add(tripEntity);
+          });
+      vehicle.get().setSavedTrips(connectedTrips);
+      vehicleRepository.save(vehicle.get());
+      return ResponseEntity.ok(connectedTrips.size());
+    } else {
+      throw new ResourceNotFoundException("Vehicle not found");
+    }
+  }
+
+  @GetMapping("/{vehicleId}/trips")
+  public ResponseEntity<List<TripDto>> getAllVehicleTrips(@PathVariable long vehicleId)
+      throws ResourceNotFoundException {
+    Optional<VehicleEntity> vehicle = vehicleRepository.findById(vehicleId);
+    if (vehicle.isPresent()) {
+      List<TripDto> tripDtos = vehicle.get().getSavedTrips().stream().map(TripDto::new).toList();
+      return ResponseEntity.ok(tripDtos);
+    } else {
+      throw new ResourceNotFoundException("Vehicle not found");
+    }
+  }
+
   @GetMapping("/{id}")
   @Cacheable(value = "vehicle", key = "#id + ',' + #includeImage")
   public ResponseEntity<VehicleDto> getVehicle(
@@ -113,6 +148,10 @@ public class VehicleController {
       throws IOException, MimeTypeException {
     VehicleEntity vehicleEntity = new VehicleEntity(newVehicle);
     vehicleEntity.setId(id);
+
+    Optional<VehicleEntity> existingVehicle = vehicleRepository.findById(id);
+    existingVehicle.ifPresent(entity -> vehicleEntity.setSavedTrips(entity.getSavedTrips()));
+
     VehicleEntity updated = vehicleRepository.save(vehicleEntity);
 
     if (newVehicle.isReplaceImage()) {
