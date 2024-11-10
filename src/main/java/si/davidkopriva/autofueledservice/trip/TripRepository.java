@@ -8,5 +8,5 @@ import si.davidkopriva.autofueledservice.trip.entity.TripEntity;
 @Repository
 public interface TripRepository extends JpaRepository<TripEntity, Long> {
 
-    List<TripEntity> findByVehicleId(long vehicleId);
+  List<TripEntity> findAllByTemporaryIsFalseOrderByNameDesc();
 }

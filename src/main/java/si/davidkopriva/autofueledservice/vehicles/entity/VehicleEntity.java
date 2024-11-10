@@ -1,13 +1,13 @@
 package si.davidkopriva.autofueledservice.vehicles.entity;
 
 import jakarta.persistence.*;
+import java.time.OffsetDateTime;
+import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import si.davidkopriva.autofueledservice.severity.entity.SeverityEntity;
-
-import java.time.OffsetDateTime;
-import java.util.List;
+import si.davidkopriva.autofueledservice.trip.entity.TripEntity;
 
 @Entity
 @Table(name = "vehicle")
@@ -55,11 +55,17 @@ public class VehicleEntity {
   @OneToMany(mappedBy = "vehicle")
   private List<SeverityEntity> severityEntities;
 
+  @ManyToMany()
+  @JoinTable(
+      name = "saved_trip",
+      joinColumns = @JoinColumn(name = "vehicle_id"),
+      inverseJoinColumns = @JoinColumn(name = "trip_id"))
+  private List<TripEntity> savedTrips;
+
   public VehicleEntity(VehicleDto vehicleDto) {
     this.id = vehicleDto.getId();
     this.make = vehicleDto.getMake();
     this.model = vehicleDto.getModel();
-    // this.image = vehicleDto.getImage();
 
     this.createdBy = vehicleDto.getCreatedBy();
     this.modifiedBy = vehicleDto.getModifiedBy();
