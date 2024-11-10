@@ -2,6 +2,8 @@ package si.davidkopriva.autofueledservice.trip;
 
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -10,7 +12,7 @@ import si.davidkopriva.autofueledservice.trip.entity.TripDto;
 import si.davidkopriva.autofueledservice.trip.entity.TripEntity;
 
 @RestController
-@RequestMapping("/api/vehicle/{vehicleId}/trip")
+@RequestMapping("/api/trip")
 public class TripController {
 
   private final TripService tripService;
@@ -20,44 +22,50 @@ public class TripController {
     this.tripService = tripService;
   }
 
-  @GetMapping("/{tripId}")
-  public TripDto getTrip(@PathVariable long vehicleId, @PathVariable long tripId)
-      throws ResourceNotFoundException {
-    return new TripDto(tripService.getTrip(tripId));
+  @GetMapping()
+  @Cacheable(value = "allTrips")
+  public ResponseEntity<List<TripDto>> getAllTrips() {
+    List<TripDto> trips = tripService.getAllTrips().stream().map(TripDto::new).toList();
+    if (trips.isEmpty()) {
+      return ResponseEntity.noContent().build();
+    }
+    return ResponseEntity.ok(trips);
   }
 
-  @GetMapping()
-  public List<TripDto> getAllTrips(@PathVariable long vehicleId) {
-    return tripService.getAllVehicleTrips(vehicleId).stream().map(TripDto::new).toList();
+  @GetMapping("/{id}")
+  public ResponseEntity<TripDto> getTrip(@PathVariable Long id) throws ResourceNotFoundException {
+    TripEntity response = tripService.getTrip(id);
+
+    return ResponseEntity.ok(new TripDto(response));
   }
 
   @PostMapping()
-  public ResponseEntity<TripDto> saveNewTrip(
-      @PathVariable long vehicleId, @RequestBody TripDto tripDto) {
-    tripDto.setVehicleId(vehicleId);
+  @CacheEvict(value = "allTrips", allEntries = true)
+  public ResponseEntity<TripDto> saveNewTrip(@RequestBody TripDto tripDto) {
     TripEntity tripEntity = tripService.createNewTrip(tripDto);
     return ResponseEntity.status(HttpStatus.CREATED).body(new TripDto(tripEntity));
   }
 
+  @PostMapping("/connect/{vehicleId}")
+  @CacheEvict(value = "allTrips", allEntries = true)
+  public ResponseEntity<TripDto> saveNewConnectedTrip(
+      @PathVariable long vehicleId, @RequestBody TripDto tripDto) throws ResourceNotFoundException {
+    tripService.connectTripToVehicle(tripDto, vehicleId);
+
+    return ResponseEntity.status(HttpStatus.CREATED).build();
+  }
+
   @PutMapping("/{tripId}")
+  @CacheEvict(value = "allTrips", allEntries = true)
   public ResponseEntity<TripDto> updateTrip(
-      @PathVariable long vehicleId, @PathVariable long tripId, @RequestBody TripDto tripDto) {
-    tripDto.setVehicleId(vehicleId);
-    tripDto.setId(tripId);
-    TripEntity tripEntity = tripService.createNewTrip(tripDto);
+      @PathVariable long tripId, @RequestBody TripDto tripDto) {
+    TripEntity tripEntity = tripService.updateTrip(tripId, tripDto);
     return ResponseEntity.status(HttpStatus.CREATED).body(new TripDto(tripEntity));
   }
 
   @DeleteMapping("/{tripId}")
-  public ResponseEntity<TripDto> deleteVehicleTrip(
-      @PathVariable long vehicleId, @PathVariable long tripId) {
+  public ResponseEntity<TripDto> deleteVehicleTrip(@PathVariable long tripId) {
     tripService.deleteTrip(tripId);
-    return ResponseEntity.status(HttpStatus.ACCEPTED).build();
-  }
-
-  @DeleteMapping()
-  public ResponseEntity<TripDto> deleteAllVehicleTrips(@PathVariable long vehicleId) {
-    tripService.deleteAllVehicleTrips(vehicleId);
     return ResponseEntity.status(HttpStatus.ACCEPTED).build();
   }
 }
