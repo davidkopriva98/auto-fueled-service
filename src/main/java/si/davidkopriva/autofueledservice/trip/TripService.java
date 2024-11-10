@@ -66,16 +66,18 @@ public class TripService {
     Optional<VehicleEntity> vehicleEntity = vehicleRepository.findById(vehicleId);
     vehicleEntity.ifPresent(
         entity -> {
-          entity.setSavedTrips(null);
-          vehicleRepository.save(entity);
-          entity
-              .getSavedTrips()
-              .forEach(
-                  trip -> {
-                    if (trip.isTemporary()) {
-                      deleteTrip(trip.getId());
-                    }
-                  });
+          if (entity.getSavedTrips() != null) {
+            entity
+                .getSavedTrips()
+                .forEach(
+                    trip -> {
+                      if (trip.isTemporary()) {
+                        deleteTrip(trip.getId());
+                      }
+                    });
+            entity.setSavedTrips(null);
+            vehicleRepository.save(entity);
+          }
         });
   }
 }
