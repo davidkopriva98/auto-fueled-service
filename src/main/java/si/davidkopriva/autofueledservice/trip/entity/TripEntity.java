@@ -22,9 +22,6 @@ public class TripEntity {
   @Column(nullable = false)
   private String name;
 
-  @Column(name = "short_name")
-  private String shortName;
-
   @Column(name = "city_driving")
   private Integer cityDriving;
 
@@ -36,9 +33,12 @@ public class TripEntity {
 
   @Column() private boolean temporary;
 
-  /*  @ManyToOne
-  @JoinColumn(name = "vehicle_id")
-  private VehicleEntity vehicle;*/
+  @Column() private String start;
+
+  @Column() private String finish;
+
+  @Column(name = "coming_back")
+  private boolean comingBack;
 
   @Column(name = "created_by")
   private String createdBy;
@@ -68,7 +68,9 @@ public class TripEntity {
       this.id = tripDto.id();
     }
     this.name = tripDto.name();
-    this.shortName = tripDto.shortName();
+    this.start = tripDto.start();
+    this.finish = tripDto.finish();
+    this.comingBack = tripDto.comingBack();
     this.cityDriving = tripDto.cityDriving();
     this.ruralDriving = tripDto.ruralDriving();
     this.motorwayDriving = tripDto.motorwayDriving();
