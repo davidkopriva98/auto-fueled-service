@@ -7,7 +7,9 @@ import com.fasterxml.jackson.annotation.JsonInclude.Include;
 public record TripDto(
     Long id,
     String name,
-    String shortName,
+    String start,
+    String finish,
+    boolean comingBack,
     Integer cityDriving,
     Integer ruralDriving,
     Integer motorwayDriving,
@@ -17,7 +19,9 @@ public record TripDto(
     this(
         entity.getId(),
         entity.getName(),
-        entity.getShortName(),
+        entity.getStart(),
+        entity.getFinish(),
+        entity.isComingBack(),
         entity.getCityDriving(),
         entity.getRuralDriving(),
         entity.getMotorwayDriving(),
