@@ -62,6 +62,20 @@ public class TripService {
     tripRepository.deleteById(tripId);
   }
 
+  public void unlinkTrip(long tripId, long vehicleId) throws ResourceNotFoundException {
+    Optional<VehicleEntity> vehicleEntity = this.vehicleRepository.findById(vehicleId);
+
+    if (vehicleEntity.isPresent()) {
+      VehicleEntity vehicle = vehicleEntity.get();
+      Optional<TripEntity> trip =
+          vehicle.getSavedTrips().stream().filter(entity -> entity.getId() == tripId).findFirst();
+      trip.ifPresent(tripEntity -> vehicle.getSavedTrips().remove(tripEntity));
+      this.vehicleRepository.save(vehicle);
+    } else {
+      throw new ResourceNotFoundException("Vehicle not found.");
+    }
+  }
+
   public void deleteAllConnectedTemporaryTrips(long vehicleId) {
     Optional<VehicleEntity> vehicleEntity = vehicleRepository.findById(vehicleId);
     vehicleEntity.ifPresent(
