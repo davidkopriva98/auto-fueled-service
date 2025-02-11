@@ -1,7 +1,9 @@
 package si.davidkopriva.autofueledservice.trip;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,7 +57,16 @@ public class TripService {
   }
 
   public List<TripEntity> getAllTrips() {
-    return tripRepository.findAllByTemporaryIsFalseOrderByNameDesc();
+    return tripRepository.findAllByTemporaryIsFalseOrderByNameAsc();
+  }
+
+  public List<TripEntity> getAllTrips(String location) {
+    return tripRepository.findAllByStartIsOrFinishIsAndTemporaryIsFalseOrderByNameAsc(
+        location, location);
+  }
+
+  public Set<String> getAllTripStartAndFinishLocations() {
+    return new HashSet<>(tripRepository.getLocations());
   }
 
   public void deleteTrip(long tripId) {

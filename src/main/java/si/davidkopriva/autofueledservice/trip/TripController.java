@@ -1,6 +1,7 @@
 package si.davidkopriva.autofueledservice.trip;
 
 import java.util.List;
+import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -24,12 +25,30 @@ public class TripController {
 
   @GetMapping()
   @Cacheable(value = "allTrips")
-  public ResponseEntity<List<TripDto>> getAllTrips() {
-    List<TripDto> trips = tripService.getAllTrips().stream().map(TripDto::new).toList();
+  public ResponseEntity<List<TripDto>> getAllTrips(
+      @RequestParam(defaultValue = "", required = false) String location) {
+    List<TripDto> trips;
+    if (location != null && !location.isEmpty()) {
+      trips = tripService.getAllTrips(location).stream().map(TripDto::new).toList();
+    } else {
+      trips = tripService.getAllTrips().stream().map(TripDto::new).toList();
+    }
+
     if (trips.isEmpty()) {
       return ResponseEntity.noContent().build();
     }
     return ResponseEntity.ok(trips);
+  }
+
+  @GetMapping("/locations")
+  public ResponseEntity<Set<String>> getTripLocations() {
+    Set<String> locations = tripService.getAllTripStartAndFinishLocations();
+
+    if (locations.isEmpty()) {
+      return ResponseEntity.noContent().build();
+    }
+
+    return ResponseEntity.ok(locations);
   }
 
   @GetMapping("/{id}")
