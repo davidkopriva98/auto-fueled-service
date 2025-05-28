@@ -32,14 +32,15 @@ public class MigrationService {
   public MigrationService(
       VehicleRepository vehicleRepository,
       MinioService minioService,
-      PetrolStationRepository petrolStationRepository,DataSource dataSource) {
+      PetrolStationRepository petrolStationRepository,
+      DataSource dataSource) {
     this.vehicleRepository = vehicleRepository;
     this.minioService = minioService;
     this.petrolStationRepository = petrolStationRepository;
     this.dataSource = dataSource;
   }
 
-  public void changeVehicleImagesLocation() {
+  /*public void changeVehicleImagesLocation() {
     List<VehicleEntity> vehicles = vehicleRepository.findByImageIsNotNull();
 
     vehicles.forEach(
@@ -85,7 +86,7 @@ public class MigrationService {
             }
           }
         });
-  }
+  }*/
 
   public void loadDataFromFileV24() {
     ResourceDatabasePopulator resourceDatabasePopulator =
