@@ -75,6 +75,7 @@ public class TripController {
   }
 
   @GetMapping("/unlink")
+  @CacheEvict(value = "allTrips", allEntries = true)
   public ResponseEntity<TripDto> saveNewConnectedTrip(
       @RequestParam long tripId, @RequestParam long vehicleId) throws ResourceNotFoundException {
     tripService.unlinkTrip(tripId, vehicleId);
@@ -91,6 +92,7 @@ public class TripController {
   }
 
   @DeleteMapping("/{tripId}")
+  @CacheEvict(value = "allTrips", allEntries = true)
   public ResponseEntity<TripDto> deleteVehicleTrip(@PathVariable long tripId) {
     tripService.deleteTrip(tripId);
     return ResponseEntity.status(HttpStatus.ACCEPTED).build();
