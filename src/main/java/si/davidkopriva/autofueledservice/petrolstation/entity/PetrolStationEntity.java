@@ -21,9 +21,6 @@ public class PetrolStationEntity {
   @Column(nullable = false)
   private String brand;
 
-  @Column(columnDefinition = "text")
-  private String image;
-
   @Column(name = "created_by")
   private String createdBy;
 
