@@ -96,8 +96,10 @@
   </parent>
   <properties>
     <java.version>19</java.version>
+    <maven.compiler.source>19</maven.compiler.source>
+    <maven.compiler.target>19</maven.compiler.target>
   </properties>
 
-  <version>2025.2.0</version>
+  <version>2025.6.0</version>
 
 </project>
