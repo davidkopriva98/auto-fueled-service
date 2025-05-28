@@ -26,9 +26,6 @@ public class VehicleEntity {
   @Column(nullable = false)
   private String model;
 
-  @Column(columnDefinition = "text")
-  private String image;
-
   @Column(name = "created_by")
   private String createdBy;
 

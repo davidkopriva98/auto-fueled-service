@@ -19,8 +19,8 @@ public class MigrationController {
   @PostMapping("/{migrateVersion}")
   public ResponseEntity<Object> migrateTo(@PathVariable int migrateVersion) {
     if (migrateVersion == 24) {
-      migrationService.changeVehicleImagesLocation();
-      migrationService.changePetrolStationImagesLocation();
+      // migrationService.changeVehicleImagesLocation();
+      // migrationService.changePetrolStationImagesLocation();
       migrationService.loadDataFromFileV24();
 
       return ResponseEntity.status(HttpStatus.ACCEPTED).build();

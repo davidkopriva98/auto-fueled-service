@@ -6,7 +6,4 @@ import org.springframework.stereotype.Repository;
 import si.davidkopriva.autofueledservice.vehicles.entity.VehicleEntity;
 
 @Repository
-public interface VehicleRepository extends JpaRepository<VehicleEntity, Long> {
-
-  List<VehicleEntity> findByImageIsNotNull();
-}
+public interface VehicleRepository extends JpaRepository<VehicleEntity, Long> {}
