@@ -100,6 +100,6 @@
     <maven.compiler.target>19</maven.compiler.target>
   </properties>
 
-  <version>2025.6.0</version>
+  <version>2025.6.1</version>
 
 </project>
