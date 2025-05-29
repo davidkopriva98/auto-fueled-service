@@ -1,24 +1,18 @@
 package si.davidkopriva.autofueledservice.migration;
 
-import static si.davidkopriva.autofueledservice.helper.Converters.convertBase64ToFile;
-import static si.davidkopriva.autofueledservice.helper.MimeDetector.getExtensionType;
-import static si.davidkopriva.autofueledservice.minio.MinioService.IMAGE_FILE_NAME;
-
-import java.io.File;
-import java.io.FileInputStream;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.List;
+import javax.imageio.ImageIO;
 import javax.sql.DataSource;
-import org.apache.tika.mime.MimeTypeException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.stereotype.Service;
 import si.davidkopriva.autofueledservice.minio.MinioService;
+import si.davidkopriva.autofueledservice.minio.entity.MinioItemNameDto;
 import si.davidkopriva.autofueledservice.petrolstation.PetrolStationRepository;
-import si.davidkopriva.autofueledservice.petrolstation.entity.PetrolStationEntity;
 import si.davidkopriva.autofueledservice.vehicles.VehicleRepository;
-import si.davidkopriva.autofueledservice.vehicles.entity.VehicleEntity;
 
 @Service
 public class MigrationService {
@@ -93,5 +87,25 @@ public class MigrationService {
         new ResourceDatabasePopulator(
             false, false, "UTF-8", new ClassPathResource("sql/V24_data.sql"));
     resourceDatabasePopulator.execute(dataSource);
+  }
+
+  public void addMinioImageTags() {
+    List<MinioItemNameDto> pss = minioService.getDirFiles("petrol-station");
+    pss.forEach(
+        ps -> {
+          System.out.println("Found dir for ps " + ps.name());
+          try {
+            BufferedImage image = ImageIO.read(minioService.downloadFile(ps.name()));
+            if (image != null) {
+              int width = image.getWidth();
+              int height = image.getHeight();
+              System.out.println("Image " + ps.name() + " has " + width + " x " + height);
+            } else {
+              System.out.println("Image " + ps.name() + " has no image");
+            }
+          } catch (IOException e) {
+            throw new RuntimeException(e);
+          }
+        });
   }
 }

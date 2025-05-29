@@ -11,12 +11,14 @@ import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
 import io.minio.Result;
+import io.minio.SetObjectTagsArgs;
 import io.minio.errors.MinioException;
 import io.minio.messages.Item;
 import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.StreamSupport;
 import org.springframework.beans.factory.annotation.Value;
@@ -135,6 +137,15 @@ public class MinioService {
       }
     }
     return image;
+  }
+
+  public void addTagsToFile(String fileName, Map<String, String> tagsMap) {
+    try (MinioClient minioClient = createMinioClient()) {
+      minioClient.setObjectTags(
+          SetObjectTagsArgs.builder().bucket(bucket).object(fileName).tags(tagsMap).build());
+    } catch (Exception e) {
+      System.out.println(e.getMessage());
+    }
   }
 
   private void saveFile(
