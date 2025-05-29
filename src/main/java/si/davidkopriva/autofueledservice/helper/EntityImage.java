@@ -15,7 +15,7 @@ public class EntityImage {
   public static void replaceImage(MinioService minioService, String dir, String uiBase64, Long id)
       throws IOException, MimeTypeException {
     minioService
-        .getDirFiles(dir + "/" + id)
+        .getDirFiles(dir + "/" + id + "/")
         .forEach(
             fileName -> {
               minioService.deleteFile(fileName.name());
@@ -35,7 +35,7 @@ public class EntityImage {
           newImage.length(),
           contentType,
           IMAGE_FILE_NAME + getExtensionType(newImage),
-          dir + "/" + id);
+          dir + "/" + id + "/");
     }
   }
 }
