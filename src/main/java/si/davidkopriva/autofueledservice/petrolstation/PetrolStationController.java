@@ -1,17 +1,11 @@
 package si.davidkopriva.autofueledservice.petrolstation;
 
-import static si.davidkopriva.autofueledservice.helper.Converters.convertInputStreamToBase64;
 import static si.davidkopriva.autofueledservice.helper.EntityImage.replaceImage;
 import static si.davidkopriva.autofueledservice.helper.EntityImage.uploadImage;
-import static si.davidkopriva.autofueledservice.helper.MimeDetector.detectMime;
-import static si.davidkopriva.autofueledservice.minio.MinioService.IMAGE_FILE_NAME;
 
-import java.io.BufferedInputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import org.apache.tika.mime.MimeTypeException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
@@ -48,19 +42,10 @@ public class PetrolStationController {
             .findById(petrolStationId)
             .orElseThrow(() -> new ResourceNotFoundException("Petrol station not found"));
     PetrolStationDto petrolStationDto = new PetrolStationDto(petrolStationEntity);
-    List<MinioItemNameDto> image = minioService.getDirFiles("petrol-station/" + petrolStationId);
+    
+    List<MinioItemNameDto> image = minioService.getDirFiles("petrol-station/" + petrolStationId + "/");
     if (!image.isEmpty()) {
-      try (InputStream stream = minioService.downloadFile(image.get(0).name())) {
-        if (stream != null) {
-          BufferedInputStream buffStream = new BufferedInputStream(stream);
-          petrolStationDto.setImage(
-              "data:"
-                  + detectMime(buffStream)
-                  + ";base64,"
-                  + convertInputStreamToBase64(buffStream));
-        }
-      } catch (IOException ignored) {
-      }
+      petrolStationDto.setImage(image.get(0));
     }
     return petrolStationDto;
   }
@@ -85,30 +70,7 @@ public class PetrolStationController {
         .map(
             petrolStation -> {
               PetrolStationDto petrolStationDto = new PetrolStationDto(petrolStation);
-              Optional<String> correctFileName =
-                  images.stream()
-                      .map(MinioItemNameDto::name)
-                      .filter(
-                          fileName ->
-                              fileName.startsWith(
-                                  "petrol-station/"
-                                      + petrolStationDto.getId()
-                                      + "/"
-                                      + IMAGE_FILE_NAME))
-                      .findFirst();
-              if (correctFileName.isPresent()) {
-                try (InputStream stream = minioService.downloadFile(correctFileName.get())) {
-                  if (stream != null) {
-                    BufferedInputStream buffStream = new BufferedInputStream(stream);
-                    petrolStationDto.setImage(
-                        "data:"
-                            + detectMime(buffStream)
-                            + ";base64,"
-                            + convertInputStreamToBase64(buffStream));
-                  }
-                } catch (IOException ignored) {
-                }
-              }
+              images.stream().filter(img -> img.name().contains("/" + petrolStation.getId() + "/")).findFirst().ifPresent(petrolStationDto::setImage);
               return petrolStationDto;
             })
         .toList();

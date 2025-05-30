@@ -24,6 +24,8 @@ public class MigrationController {
       migrationService.loadDataFromFileV24();
 
       return ResponseEntity.status(HttpStatus.ACCEPTED).build();
+    } else if (migrateVersion == 32) {
+      migrationService.addMinioImageTags();
     }
     return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).build();
   }

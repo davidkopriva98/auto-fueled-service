@@ -5,18 +5,22 @@ import static si.davidkopriva.autofueledservice.helper.MimeDetector.detectMime;
 
 import io.minio.BucketExistsArgs;
 import io.minio.GetObjectArgs;
+import io.minio.GetObjectTagsArgs;
 import io.minio.ListObjectsArgs;
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
 import io.minio.Result;
+import io.minio.SetObjectTagsArgs;
 import io.minio.errors.MinioException;
 import io.minio.messages.Item;
+import io.minio.messages.Tags;
 import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.StreamSupport;
 import org.springframework.beans.factory.annotation.Value;
@@ -30,8 +34,6 @@ public class MinioService {
 
   public static final String IMAGE_FILE_NAME = "image";
 
-  private static final String ENDPOINT = "http://minio:9000";
-
   @Value("${minio.username}")
   private String username;
 
@@ -42,13 +44,21 @@ public class MinioService {
   private String bucket;
 
   private MinioClient createMinioClient() {
-    return MinioClient.builder().endpoint(ENDPOINT).credentials(username, password).build();
+    return MinioClient.builder()
+        .endpoint("http://minio", 9000, false)
+        .credentials(username, password)
+        .build();
   }
 
   public ResponseEntity<Object> uploadFile(MultipartFile file, String fileName, String directory) {
     try {
       return uploadFile(
-          file.getInputStream(), file.getSize(), file.getContentType(), fileName, directory);
+          file.getInputStream(),
+          file.getSize(),
+          file.getContentType(),
+          fileName,
+          directory,
+          Map.of());
     } catch (IOException e) {
       return ResponseEntity.internalServerError().build();
     }
@@ -59,11 +69,13 @@ public class MinioService {
       long sizeInBytes,
       String contentType,
       String fileName,
-      String directory) {
+      String directory,
+      Map<String, String> tags) {
 
     try (MinioClient minioClient = createMinioClient()) {
       createBucketIfNotExists(minioClient);
-      saveFile(minioClient, directory + "/" + fileName, inputStream, sizeInBytes, contentType);
+      saveFile(
+          minioClient, directory + "/" + fileName, inputStream, sizeInBytes, contentType, tags);
       return ResponseEntity.ok().build();
     } catch (Exception e) {
       return ResponseEntity.internalServerError().build();
@@ -93,11 +105,17 @@ public class MinioService {
         Iterable<Result<Item>> iterable =
             minioClient.listObjects(
                 ListObjectsArgs.builder().bucket(bucket).prefix(directory).recursive(true).build());
-        return StreamSupport.stream(iterable.spliterator(), false)
+        return StreamSupport.stream(iterable.spliterator(), true)
             .map(
                 itemResult -> {
                   try {
-                    return new MinioItemNameDto(itemResult.get());
+                    Tags itemTags =
+                        minioClient.getObjectTags(
+                            GetObjectTagsArgs.builder()
+                                .bucket(bucket)
+                                .object(itemResult.get().objectName())
+                                .build());
+                    return new MinioItemNameDto(itemResult.get(), bucket, itemTags);
                   } catch (Exception e) {
                     throw new RuntimeException(e);
                   }
@@ -137,13 +155,28 @@ public class MinioService {
     return image;
   }
 
+  public void addTagsToFile(String fileName, Map<String, String> tagsMap) {
+    try (MinioClient minioClient = createMinioClient()) {
+      minioClient.setObjectTags(
+          SetObjectTagsArgs.builder().bucket(bucket).object(fileName).tags(tagsMap).build());
+    } catch (Exception e) {
+      System.out.println(e.getMessage());
+    }
+  }
+
   private void saveFile(
-      MinioClient minioClient, String objectName, InputStream file, long size, String contentType)
+      MinioClient minioClient,
+      String objectName,
+      InputStream file,
+      long size,
+      String contentType,
+      Map<String, String> tags)
       throws Exception {
     try {
       minioClient.putObject(
           PutObjectArgs.builder().bucket(bucket).object(objectName).stream(file, size, -1)
               .contentType(contentType)
+              .tags(tags)
               .build());
     } catch (MinioException e) {
       System.out.println("Error occurred: " + e);
