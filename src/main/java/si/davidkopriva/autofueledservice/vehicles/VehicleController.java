@@ -41,18 +41,15 @@ public class VehicleController {
   public ResponseEntity<List<VehicleDto>> getAllVehicles() {
     List<VehicleEntity> vehicleEntities = vehicleRepository.findAll(Sort.by("make", "model"));
     List<VehicleDto> vehicleDtos = new ArrayList<>();
-
     List<MinioItemNameDto> images = minioService.getDirFiles("vehicle");
 
     vehicleEntities.forEach(
         vehicleEntity -> {
           VehicleDto vehicleDto = new VehicleDto(vehicleEntity);
-          try {
-            Optional<String> image = minioService.getVehicleImage(images, vehicleDto.getId());
-            image.ifPresent(vehicleDto::setImage);
-          } catch (IOException e) {
-            throw new RuntimeException(e);
-          }
+          images.stream()
+              .filter(img -> img.name().contains("/" + vehicleEntity.getId() + "/"))
+              .findFirst()
+              .ifPresent(vehicleDto::setImage);
           vehicleDtos.add(vehicleDto);
         });
     return ResponseEntity.ok(vehicleDtos);
@@ -115,11 +112,9 @@ public class VehicleController {
     VehicleDto vehicleDto = new VehicleDto(vehicle);
 
     if (includeImage) {
-      List<MinioItemNameDto> images = minioService.getDirFiles("vehicle");
-      try {
-        Optional<String> image = minioService.getVehicleImage(images, vehicleDto.getId());
-        image.ifPresent(vehicleDto::setImage);
-      } catch (IOException ignored) {
+      List<MinioItemNameDto> images = minioService.getDirFiles("vehicle/" + id + "/");
+      if (!images.isEmpty()) {
+        vehicleDto.setImage(images.get(0));
       }
     }
 

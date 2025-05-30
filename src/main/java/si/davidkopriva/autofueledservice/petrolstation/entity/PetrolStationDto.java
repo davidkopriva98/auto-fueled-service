@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import si.davidkopriva.autofueledservice.common.MetaDataDto;
+import si.davidkopriva.autofueledservice.minio.entity.MinioItemNameDto;
 
 @Getter
 @Setter
@@ -15,7 +16,7 @@ public class PetrolStationDto extends MetaDataDto {
 
   private Long id;
   private String brand;
-  private String image;
+  private MinioItemNameDto image;
 
   /** Used for receiving new image from UI */
   private String newImage;
