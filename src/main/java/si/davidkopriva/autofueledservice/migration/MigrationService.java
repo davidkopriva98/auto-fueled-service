@@ -3,6 +3,7 @@ package si.davidkopriva.autofueledservice.migration;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import javax.imageio.ImageIO;
 import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -91,21 +92,26 @@ public class MigrationService {
 
   public void addMinioImageTags() {
     List<MinioItemNameDto> pss = minioService.getDirFiles("petrol-station");
-    pss.forEach(
-        ps -> {
-          System.out.println("Found dir for ps " + ps.name());
-          try {
-            BufferedImage image = ImageIO.read(minioService.downloadFile(ps.name()));
-            if (image != null) {
-              int width = image.getWidth();
-              int height = image.getHeight();
-              System.out.println("Image " + ps.name() + " has " + width + " x " + height);
-            } else {
-              System.out.println("Image " + ps.name() + " has no image");
-            }
-          } catch (IOException e) {
-            throw new RuntimeException(e);
-          }
-        });
+    pss.forEach(this::handleImage);
+    pss = minioService.getDirFiles("vehicle");
+    pss.forEach(this::handleImage);
+  }
+
+  private void handleImage(MinioItemNameDto ps) {
+    try {
+      BufferedImage image = ImageIO.read(minioService.downloadFile(ps.name()));
+      if (image != null) {
+        int width = image.getWidth();
+        int height = image.getHeight();
+        System.out.println("Image " + ps.name() + " has " + width + " x " + height);
+        minioService.addTagsToFile(
+            ps.name(),
+            Map.ofEntries(Map.entry("width", "" + width), Map.entry("height", "" + height)));
+      } else {
+        System.out.println("ERROR: Image " + ps.name() + " has no image");
+      }
+    } catch (IOException e) {
+      throw new RuntimeException(e);
+    }
   }
 }
