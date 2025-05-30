@@ -67,7 +67,7 @@ public class MinioController {
 
     fileName = URLDecoder.decode(fileName, StandardCharsets.UTF_8);
 
-    response.setContentType(MediaType.APPLICATION_OCTET_STREAM.getType());
+    response.setContentType(MediaType.APPLICATION_OCTET_STREAM.toString());
     response.setHeader("Content-Disposition", "attachment; filename=\"" + fileName + "\"");
 
     String finalFileName = fileName;

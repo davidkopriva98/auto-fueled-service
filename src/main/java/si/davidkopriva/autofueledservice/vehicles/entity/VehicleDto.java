@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import si.davidkopriva.autofueledservice.common.MetaDataDto;
+import si.davidkopriva.autofueledservice.minio.entity.MinioItemNameDto;
 import si.davidkopriva.autofueledservice.severity.entity.SeverityDto;
 
 @Getter
@@ -17,7 +18,7 @@ public class VehicleDto extends MetaDataDto {
   private long id;
   private String make;
   private String model;
-  private String image;
+  private MinioItemNameDto image;
 
   /** Used for receiving new image from UI */
   private String newImage;
