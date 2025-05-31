@@ -14,7 +14,7 @@ import si.davidkopriva.autofueledservice.petrolstation.entity.PetrolStationDto;
 @JsonInclude(Include.NON_NULL)
 public class StopDto extends MetaDataDto {
 
-  private long id;
+  private Long id;
   private String date;
   private long vehicleId;
   private double litres;
