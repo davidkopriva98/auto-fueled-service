@@ -5,7 +5,7 @@ COPY pom.xml /home/app
 RUN mvn -f /home/app/pom.xml clean package
 
 # Start docker
-FROM openjdk:19-alpine
+FROM amazoncorretto:21-alpine
 #ADD target/*.jar application.jar
 COPY --from=build /home/app/target/*.jar application.jar
 EXPOSE 8080
