@@ -65,7 +65,7 @@ public class RouteEntity {
 
   @Column(name = "graphhopper_route_data") private String graphhopperRouteData;
 
-  @ManyToMany(mappedBy = "savedTrips")
+  @ManyToMany(mappedBy = "savedRoutes")
   private List<VehicleEntity> linkedVehicles;
 
   public RouteEntity(RouteDto routeDto) {

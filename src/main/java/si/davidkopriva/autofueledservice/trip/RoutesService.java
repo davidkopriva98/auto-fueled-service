@@ -43,7 +43,7 @@ public class RoutesService {
 
     if (vehicleEntity.isPresent()) {
       VehicleEntity vehicle = vehicleEntity.get();
-      vehicle.getSavedTrips().add(routeEntity);
+      vehicle.getSavedRoutes().add(routeEntity);
       this.vehicleRepository.save(vehicle);
     } else {
       throw new ResourceNotFoundException("Vehicle not found.");
@@ -79,8 +79,8 @@ public class RoutesService {
     if (vehicleEntity.isPresent()) {
       VehicleEntity vehicle = vehicleEntity.get();
       Optional<RouteEntity> trip =
-          vehicle.getSavedTrips().stream().filter(entity -> entity.getId() == tripId).findFirst();
-      trip.ifPresent(tripEntity -> vehicle.getSavedTrips().remove(tripEntity));
+          vehicle.getSavedRoutes().stream().filter(entity -> entity.getId() == tripId).findFirst();
+      trip.ifPresent(tripEntity -> vehicle.getSavedRoutes().remove(tripEntity));
       this.vehicleRepository.save(vehicle);
     } else {
       throw new ResourceNotFoundException("Vehicle not found.");
@@ -91,16 +91,16 @@ public class RoutesService {
     Optional<VehicleEntity> vehicleEntity = vehicleRepository.findById(vehicleId);
     vehicleEntity.ifPresent(
         entity -> {
-          if (entity.getSavedTrips() != null) {
+          if (entity.getSavedRoutes() != null) {
             entity
-                .getSavedTrips()
+                .getSavedRoutes()
                 .forEach(
                     trip -> {
                       if (trip.isTemporary()) {
                         deleteRoute(trip.getId());
                       }
                     });
-            entity.setSavedTrips(null);
+            entity.setSavedRoutes(null);
             vehicleRepository.save(entity);
           }
         });
