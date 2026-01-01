@@ -4,27 +4,29 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 
 @JsonInclude(Include.NON_NULL)
-public record TripDto(
+public record RouteDto(
     Long id,
-    String name,
-    String start,
-    String finish,
-    boolean comingBack,
+    String startLocation,
+    String endLocation,
+    String description,
     Integer cityDriving,
     Integer ruralDriving,
     Integer motorwayDriving,
+    Integer totalDistance,
+    String graphhopperRouteData,
     boolean temporary) {
 
-  public TripDto(TripEntity entity) {
+  public RouteDto(RouteEntity entity) {
     this(
         entity.getId(),
-        entity.getName(),
-        entity.getStart(),
-        entity.getFinish(),
-        entity.isComingBack(),
+        entity.getStartLocationName(),
+        entity.getEndLocationName(),
+        entity.getDescription(),
         entity.getCityDriving(),
         entity.getRuralDriving(),
         entity.getMotorwayDriving(),
+        entity.getTotalDistance(),
+        entity.getGraphhopperRouteData(),
         entity.isTemporary());
   }
 }
