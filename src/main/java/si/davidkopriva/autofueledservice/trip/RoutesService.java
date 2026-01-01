@@ -57,11 +57,11 @@ public class RoutesService {
   }
 
   public List<RouteEntity> getAllRoutes() {
-    return routesRepository.findAllByTemporaryIsFalseOrderByNameAsc();
+    return routesRepository.findAllByTemporaryIsFalseOrderByStartLocationNameAsc();
   }
 
   public List<RouteEntity> getAllRoutes(String location) {
-    return routesRepository.findAllByStartIsOrFinishIsAndTemporaryIsFalseOrderByNameAsc(
+    return routesRepository.findAllByStartLocationNameIsOrEndLocationNameIsAndTemporaryIsFalseOrderByStartLocationNameAsc(
         location, location);
   }
 

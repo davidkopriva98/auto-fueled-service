@@ -9,11 +9,11 @@ import si.davidkopriva.autofueledservice.trip.entity.RouteEntity;
 @Repository
 public interface RoutesRepository extends JpaRepository<RouteEntity, Long> {
 
-  List<RouteEntity> findAllByTemporaryIsFalseOrderByNameAsc();
+  List<RouteEntity> findAllByTemporaryIsFalseOrderByStartLocationNameAsc();
 
-  List<RouteEntity> findAllByStartIsOrFinishIsAndTemporaryIsFalseOrderByNameAsc(
+  List<RouteEntity> findAllByStartLocationNameIsOrEndLocationNameIsAndTemporaryIsFalseOrderByStartLocationNameAsc(
       String start, String finish);
 
-  @Query("SELECT te1.finish FROM RouteEntity te1 UNION ALL SELECT te.start FROM RouteEntity te")
+  @Query("SELECT te1.endLocationName FROM RouteEntity te1 UNION ALL SELECT te.startLocationName FROM RouteEntity te")
   List<String> getLocations();
 }
