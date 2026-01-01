@@ -17,8 +17,8 @@ import org.springframework.web.bind.annotation.*;
 import si.davidkopriva.autofueledservice.exception.ResourceNotFoundException;
 import si.davidkopriva.autofueledservice.minio.MinioService;
 import si.davidkopriva.autofueledservice.minio.entity.MinioItemNameDto;
-import si.davidkopriva.autofueledservice.trip.entity.TripDto;
-import si.davidkopriva.autofueledservice.trip.entity.TripEntity;
+import si.davidkopriva.autofueledservice.trip.entity.RouteDto;
+import si.davidkopriva.autofueledservice.trip.entity.RouteEntity;
 import si.davidkopriva.autofueledservice.vehicles.entity.VehicleBasicDto;
 import si.davidkopriva.autofueledservice.vehicles.entity.VehicleDto;
 import si.davidkopriva.autofueledservice.vehicles.entity.VehicleEntity;
@@ -68,18 +68,18 @@ public class VehicleController {
 
   @PostMapping("/{vehicleId}/trips")
   public ResponseEntity<Integer> connectTripToVehicle(
-      @PathVariable long vehicleId, @RequestBody List<Long> tripIds)
+      @PathVariable long vehicleId, @RequestBody List<Long> routeIds)
       throws ResourceNotFoundException {
     Optional<VehicleEntity> vehicle = vehicleRepository.findById(vehicleId);
     if (vehicle.isPresent()) {
-      List<TripEntity> connectedTrips = new ArrayList<>(vehicle.get().getSavedTrips());
-      tripIds.forEach(
+      List<RouteEntity> connectedTrips = new ArrayList<>(vehicle.get().getSavedRoutes());
+      routeIds.forEach(
           tripId -> {
-            TripEntity tripEntity = new TripEntity();
-            tripEntity.setId(tripId);
-            connectedTrips.add(tripEntity);
+            RouteEntity routeEntity = new RouteEntity();
+            routeEntity.setId(tripId);
+            connectedTrips.add(routeEntity);
           });
-      vehicle.get().setSavedTrips(connectedTrips);
+      vehicle.get().setSavedRoutes(connectedTrips);
       vehicleRepository.save(vehicle.get());
       return ResponseEntity.ok(connectedTrips.size());
     } else {
@@ -88,12 +88,12 @@ public class VehicleController {
   }
 
   @GetMapping("/{vehicleId}/trips")
-  public ResponseEntity<List<TripDto>> getAllVehicleTrips(@PathVariable long vehicleId)
+  public ResponseEntity<List<RouteDto>> getAllVehicleTrips(@PathVariable long vehicleId)
       throws ResourceNotFoundException {
     Optional<VehicleEntity> vehicle = vehicleRepository.findById(vehicleId);
     if (vehicle.isPresent()) {
-      List<TripDto> tripDtos = vehicle.get().getSavedTrips().stream().map(TripDto::new).toList();
-      return ResponseEntity.ok(tripDtos);
+      List<RouteDto> routeDtos = vehicle.get().getSavedRoutes().stream().map(RouteDto::new).toList();
+      return ResponseEntity.ok(routeDtos);
     } else {
       throw new ResourceNotFoundException("Vehicle not found");
     }
@@ -145,7 +145,7 @@ public class VehicleController {
     vehicleEntity.setId(id);
 
     Optional<VehicleEntity> existingVehicle = vehicleRepository.findById(id);
-    existingVehicle.ifPresent(entity -> vehicleEntity.setSavedTrips(entity.getSavedTrips()));
+    existingVehicle.ifPresent(entity -> vehicleEntity.setSavedRoutes(entity.getSavedRoutes()));
 
     VehicleEntity updated = vehicleRepository.save(vehicleEntity);
 

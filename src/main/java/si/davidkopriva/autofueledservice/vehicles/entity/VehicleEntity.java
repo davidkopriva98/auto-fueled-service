@@ -7,7 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import si.davidkopriva.autofueledservice.severity.entity.SeverityEntity;
-import si.davidkopriva.autofueledservice.trip.entity.TripEntity;
+import si.davidkopriva.autofueledservice.trip.entity.RouteEntity;
 
 @Entity
 @Table(name = "vehicle")
@@ -54,10 +54,10 @@ public class VehicleEntity {
 
   @ManyToMany()
   @JoinTable(
-      name = "saved_trip",
+      name = "linked_routes",
       joinColumns = @JoinColumn(name = "vehicle_id"),
-      inverseJoinColumns = @JoinColumn(name = "trip_id"))
-  private List<TripEntity> savedTrips;
+      inverseJoinColumns = @JoinColumn(name = "route_id"))
+  private List<RouteEntity> savedRoutes;
 
   public VehicleEntity(VehicleDto vehicleDto) {
     this.id = vehicleDto.getId();

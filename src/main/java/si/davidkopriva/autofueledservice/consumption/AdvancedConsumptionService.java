@@ -7,21 +7,21 @@ import org.springframework.transaction.annotation.Transactional;
 import si.davidkopriva.autofueledservice.consumption.entity.ConsumptionAndStopDto;
 import si.davidkopriva.autofueledservice.consumption.entity.ConsumptionEntity;
 import si.davidkopriva.autofueledservice.stop.SimpleStopService;
-import si.davidkopriva.autofueledservice.trip.TripService;
+import si.davidkopriva.autofueledservice.trip.RoutesService;
 
 @Service("advancedConsumption")
 public class AdvancedConsumptionService extends SimpleConsumptionService {
   private final SimpleStopService stopService;
-  private final TripService tripService;
+  private final RoutesService routesService;
 
   @Autowired
   public AdvancedConsumptionService(
       ConsumptionRepository consumptionRepository,
       @Qualifier("simpleStop") SimpleStopService stopService,
-      TripService tripService) {
+      RoutesService routesService) {
     super(consumptionRepository);
     this.stopService = stopService;
-    this.tripService = tripService;
+    this.routesService = routesService;
   }
 
   @Transactional
@@ -32,7 +32,7 @@ public class AdvancedConsumptionService extends SimpleConsumptionService {
         new ConsumptionEntity(consumptionAndStopDto.consumptionDto());
     ConsumptionEntity saved = consumptionRepository.save(consumptionEntity);
 
-    tripService.deleteAllConnectedTemporaryTrips(vehicleId);
+    routesService.deleteAllConnectedTemporaryRoutes(vehicleId);
 
     consumptionAndStopDto.stopDto().setPartOfConsumptionId(saved.getId());
 
