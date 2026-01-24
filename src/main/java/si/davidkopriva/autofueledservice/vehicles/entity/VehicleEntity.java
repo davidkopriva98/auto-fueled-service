@@ -6,8 +6,8 @@ import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import si.davidkopriva.autofueledservice.routes.entity.RouteEntity;
 import si.davidkopriva.autofueledservice.severity.entity.SeverityEntity;
-import si.davidkopriva.autofueledservice.trip.entity.RouteEntity;
 
 @Entity
 @Table(name = "vehicle")
@@ -49,10 +49,10 @@ public class VehicleEntity {
       updatable = false)
   private OffsetDateTime modifiedAt;
 
-  @OneToMany(mappedBy = "vehicle")
+  @OneToMany(mappedBy = "vehicle", fetch = FetchType.EAGER)
   private List<SeverityEntity> severityEntities;
 
-  @ManyToMany()
+  @ManyToMany(fetch = FetchType.LAZY)
   @JoinTable(
       name = "linked_routes",
       joinColumns = @JoinColumn(name = "vehicle_id"),
