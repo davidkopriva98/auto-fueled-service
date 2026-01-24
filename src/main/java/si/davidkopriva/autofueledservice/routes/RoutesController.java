@@ -1,4 +1,4 @@
-package si.davidkopriva.autofueledservice.trip;
+package si.davidkopriva.autofueledservice.routes;
 
 import java.util.List;
 import java.util.Set;
@@ -9,8 +9,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import si.davidkopriva.autofueledservice.exception.ResourceNotFoundException;
-import si.davidkopriva.autofueledservice.trip.entity.RouteDto;
-import si.davidkopriva.autofueledservice.trip.entity.RouteEntity;
+import si.davidkopriva.autofueledservice.routes.entity.RouteDto;
+import si.davidkopriva.autofueledservice.routes.entity.RouteEntity;
 
 @RestController
 @RequestMapping("/api/routes")
@@ -25,7 +25,7 @@ public class RoutesController {
 
   @GetMapping()
   @Cacheable(value = "allRoutes")
-  public ResponseEntity<List<RouteDto>> getAllTrips(
+  public ResponseEntity<List<RouteDto>> getAllRoutes(
       @RequestParam(defaultValue = "", required = false) String location) {
     List<RouteDto> trips;
     if (location != null && !location.isEmpty()) {
@@ -41,7 +41,7 @@ public class RoutesController {
   }
 
   @GetMapping("/locations")
-  public ResponseEntity<Set<String>> getTripLocations() {
+  public ResponseEntity<Set<String>> getRouteLocations() {
     Set<String> locations = routesService.getAllRouteStartAndFinishLocations();
 
     if (locations.isEmpty()) {
@@ -52,7 +52,7 @@ public class RoutesController {
   }
 
   @GetMapping("/{id}")
-  public ResponseEntity<RouteDto> getTrip(@PathVariable Long id) throws ResourceNotFoundException {
+  public ResponseEntity<RouteDto> getRoute(@PathVariable Long id) throws ResourceNotFoundException {
     RouteEntity response = routesService.getRoute(id);
 
     return ResponseEntity.ok(new RouteDto(response));
@@ -60,7 +60,7 @@ public class RoutesController {
 
   @PostMapping()
   @CacheEvict(value = "allRoutes", allEntries = true)
-  public ResponseEntity<RouteDto> saveNewTrip(@RequestBody RouteDto routeDto) {
+  public ResponseEntity<RouteDto> saveNewRoute(@RequestBody RouteDto routeDto) {
     RouteEntity routeEntity = routesService.createNewRoute(routeDto);
     return ResponseEntity.status(HttpStatus.CREATED).body(new RouteDto(routeEntity));
   }
@@ -79,6 +79,15 @@ public class RoutesController {
   public ResponseEntity<RouteDto> saveNewConnectedTrip(
       @RequestParam long routeId, @RequestParam long vehicleId) throws ResourceNotFoundException {
     routesService.unlinkRoute(routeId, vehicleId);
+
+    return ResponseEntity.status(HttpStatus.ACCEPTED).build();
+  }
+
+  @PostMapping("/{routeId}/link/{vehicleId}")
+  @CacheEvict(value = "allRoutes", allEntries = true)
+  public ResponseEntity<RouteDto> linkRouteToVehicle(
+      @PathVariable long routeId, @PathVariable long vehicleId) throws ResourceNotFoundException {
+    routesService.linkRoute(routeId, vehicleId);
 
     return ResponseEntity.status(HttpStatus.ACCEPTED).build();
   }
