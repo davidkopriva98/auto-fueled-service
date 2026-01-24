@@ -1,4 +1,7 @@
-DROP TABLE IF EXISTS public.saved_trip;
+DROP TABLE IF EXISTS public.saved_trip CASCADE;
+DROP TABLE IF EXISTS public.trip CASCADE;
+DROP TABLE IF EXISTS public.routes CASCADE;
+DROP TABLE IF EXISTS public.linked_routes CASCADE;
 
 CREATE TABLE public.routes
 (
@@ -15,7 +18,7 @@ CREATE TABLE public.routes
     motorway_driving       NUMERIC                     NOT NULL DEFAULT 0,
     total_distance         NUMERIC                     NOT NULL DEFAULT 0,
     temporary              BOOLEAN                     NOT NULL DEFAULT FALSE,
-    graphhopper_route_data JSONB
+    points TEXT DEFAULT NULL
 );
 
 -- Index for faster lookups by start/end location names
@@ -26,39 +29,6 @@ CREATE TRIGGER route_modified
     ON public.routes
     FOR EACH ROW
 EXECUTE PROCEDURE public.set_modified();
-
-INSERT INTO public.routes (
-    start_location_name,
-    end_location_name,
-    description,
-    created_at,
-    modified_at,
-    created_by,
-    modified_by,
-    city_driving,
-    rural_driving,
-    motorway_driving,
-    total_distance,
-    temporary,
-    graphhopper_route_data
-)
-SELECT
-    COALESCE("start", 'Unknown'),
-    COALESCE("finish", 'Unknown'),
-    name,
-    created_at,
-    modified_at,
-    created_by,
-    modified_by,
-    COALESCE(city_driving, 0)::NUMERIC,
-    COALESCE(rural_driving, 0)::NUMERIC,
-    COALESCE(motorway_driving, 0)::NUMERIC,
-    (COALESCE(city_driving, 0) + COALESCE(rural_driving, 0) + COALESCE(motorway_driving, 0))::NUMERIC,
-    FALSE,
-    NULL
-FROM public.trip;
-
-DROP TABLE IF EXISTS public.trip;
 
 CREATE TABLE public.linked_routes
 (
