@@ -24,7 +24,7 @@ public class SeverityEntity {
   @Column(nullable = false)
   private String hex;
 
-  @ManyToOne
+  @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "vehicle_id")
   private VehicleEntity vehicle;
 
