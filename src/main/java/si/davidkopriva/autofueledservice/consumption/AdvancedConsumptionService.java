@@ -6,8 +6,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import si.davidkopriva.autofueledservice.consumption.entity.ConsumptionAndStopDto;
 import si.davidkopriva.autofueledservice.consumption.entity.ConsumptionEntity;
+import si.davidkopriva.autofueledservice.routes.RoutesService;
 import si.davidkopriva.autofueledservice.stop.SimpleStopService;
-import si.davidkopriva.autofueledservice.trip.RoutesService;
 
 @Service("advancedConsumption")
 public class AdvancedConsumptionService extends SimpleConsumptionService {
