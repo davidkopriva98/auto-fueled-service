@@ -1,11 +1,15 @@
-package si.davidkopriva.autofueledservice.trip.entity;
+package si.davidkopriva.autofueledservice.routes.entity;
 
+
+import com.graphhopper.util.shapes.GHPoint;
 import jakarta.persistence.*;
 import java.time.OffsetDateTime;
+import java.util.Collections;
 import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import si.davidkopriva.autofueledservice.helper.PolylineUtils;
 import si.davidkopriva.autofueledservice.vehicles.entity.VehicleEntity;
 
 @Entity
@@ -63,7 +67,7 @@ public class RouteEntity {
   @Column
   private boolean temporary;
 
-  @Column(name = "graphhopper_route_data") private String graphhopperRouteData;
+  @Column(name = "points") private String points;
 
   @ManyToMany(mappedBy = "savedRoutes")
   private List<VehicleEntity> linkedVehicles;
@@ -79,7 +83,20 @@ public class RouteEntity {
     this.ruralDriving = routeDto.ruralDriving();
     this.motorwayDriving = routeDto.motorwayDriving();
     this.totalDistance = routeDto.totalDistance();
-    this.graphhopperRouteData = routeDto.graphhopperRouteData();
+    this.points = encodePoints(routeDto.points());
     this.temporary = routeDto.temporary();
   }
+
+  public List<GHPoint> getDecodedPoints() {
+    if (points == null) {
+      return Collections.emptyList();
+    }
+
+    return PolylineUtils.decodePolyline(points);
+  }
+
+  private String encodePoints(List<GHPoint> ghPoints) {
+    return PolylineUtils.encodePolyline(ghPoints);
+  }
+
 }

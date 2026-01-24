@@ -1,7 +1,10 @@
-package si.davidkopriva.autofueledservice.trip.entity;
+package si.davidkopriva.autofueledservice.routes.entity;
+
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.graphhopper.util.shapes.GHPoint;
+import java.util.List;
 
 @JsonInclude(Include.NON_NULL)
 public record RouteDto(
@@ -13,7 +16,7 @@ public record RouteDto(
     Integer ruralDriving,
     Integer motorwayDriving,
     Integer totalDistance,
-    String graphhopperRouteData,
+    List<GHPoint> points,
     boolean temporary) {
 
   public RouteDto(RouteEntity entity) {
@@ -26,7 +29,7 @@ public record RouteDto(
         entity.getRuralDriving(),
         entity.getMotorwayDriving(),
         entity.getTotalDistance(),
-        entity.getGraphhopperRouteData(),
+        entity.getDecodedPoints(),
         entity.isTemporary());
   }
 }
