@@ -1,4 +1,4 @@
-package si.davidkopriva.autofueledservice.trip;
+package si.davidkopriva.autofueledservice.routes;
 
 import java.util.HashSet;
 import java.util.List;
@@ -8,8 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import si.davidkopriva.autofueledservice.exception.ResourceNotFoundException;
-import si.davidkopriva.autofueledservice.trip.entity.RouteDto;
-import si.davidkopriva.autofueledservice.trip.entity.RouteEntity;
+import si.davidkopriva.autofueledservice.routes.entity.RouteDto;
+import si.davidkopriva.autofueledservice.routes.entity.RouteEntity;
 import si.davidkopriva.autofueledservice.vehicles.VehicleRepository;
 import si.davidkopriva.autofueledservice.vehicles.entity.VehicleEntity;
 
@@ -73,14 +73,27 @@ public class RoutesService {
     routesRepository.deleteById(tripId);
   }
 
-  public void unlinkRoute(long tripId, long vehicleId) throws ResourceNotFoundException {
+  public void unlinkRoute(long routeId, long vehicleId) throws ResourceNotFoundException {
     Optional<VehicleEntity> vehicleEntity = this.vehicleRepository.findById(vehicleId);
 
     if (vehicleEntity.isPresent()) {
       VehicleEntity vehicle = vehicleEntity.get();
       Optional<RouteEntity> trip =
-          vehicle.getSavedRoutes().stream().filter(entity -> entity.getId() == tripId).findFirst();
+          vehicle.getSavedRoutes().stream().filter(entity -> entity.getId() == routeId).findFirst();
       trip.ifPresent(tripEntity -> vehicle.getSavedRoutes().remove(tripEntity));
+      this.vehicleRepository.save(vehicle);
+    } else {
+      throw new ResourceNotFoundException("Vehicle not found.");
+    }
+  }
+
+  public void linkRoute(long routeId, long vehicleId) throws ResourceNotFoundException {
+    Optional<VehicleEntity> vehicleEntity = this.vehicleRepository.findById(vehicleId);
+    RouteEntity routeEntity = this.routesRepository.getReferenceById(routeId);
+
+    if (vehicleEntity.isPresent()) {
+      VehicleEntity vehicle = vehicleEntity.get();
+      vehicle.getSavedRoutes().add(routeEntity);
       this.vehicleRepository.save(vehicle);
     } else {
       throw new ResourceNotFoundException("Vehicle not found.");
