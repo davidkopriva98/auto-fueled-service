@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import org.apache.tika.mime.MimeTypeException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
@@ -17,8 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import si.davidkopriva.autofueledservice.exception.ResourceNotFoundException;
 import si.davidkopriva.autofueledservice.minio.MinioService;
 import si.davidkopriva.autofueledservice.minio.entity.MinioItemNameDto;
-import si.davidkopriva.autofueledservice.trip.entity.TripDto;
-import si.davidkopriva.autofueledservice.trip.entity.TripEntity;
+import si.davidkopriva.autofueledservice.routes.entity.RouteDto;
 import si.davidkopriva.autofueledservice.vehicles.entity.VehicleBasicDto;
 import si.davidkopriva.autofueledservice.vehicles.entity.VehicleDto;
 import si.davidkopriva.autofueledservice.vehicles.entity.VehicleEntity;
@@ -39,9 +39,18 @@ public class VehicleController {
   @GetMapping()
   @Cacheable(value = "allVehicles")
   public ResponseEntity<List<VehicleDto>> getAllVehicles() {
-    List<VehicleEntity> vehicleEntities = vehicleRepository.findAll(Sort.by("make", "model"));
+    CompletableFuture<List<VehicleEntity>> vehiclesFuture = CompletableFuture.supplyAsync(() ->
+        vehicleRepository.findAll(Sort.by("make", "model")));
+
+    CompletableFuture<List<MinioItemNameDto>> imagesFuture = CompletableFuture.supplyAsync(() ->
+        minioService.getDirFiles("vehicle"));
+
+    CompletableFuture.allOf(vehiclesFuture, imagesFuture).join();
+
+    List<VehicleEntity> vehicleEntities = vehiclesFuture.join();
+    List<MinioItemNameDto> images = imagesFuture.join();
+
     List<VehicleDto> vehicleDtos = new ArrayList<>();
-    List<MinioItemNameDto> images = minioService.getDirFiles("vehicle");
 
     vehicleEntities.forEach(
         vehicleEntity -> {
@@ -66,34 +75,13 @@ public class VehicleController {
     return ResponseEntity.ok(vehicleDtos);
   }
 
-  @PostMapping("/{vehicleId}/trips")
-  public ResponseEntity<Integer> connectTripToVehicle(
-      @PathVariable long vehicleId, @RequestBody List<Long> tripIds)
+  @GetMapping("/{vehicleId}/linked-routes")
+  public ResponseEntity<List<RouteDto>> getAllVehicleLinkedRoutes(@PathVariable long vehicleId)
       throws ResourceNotFoundException {
     Optional<VehicleEntity> vehicle = vehicleRepository.findById(vehicleId);
     if (vehicle.isPresent()) {
-      List<TripEntity> connectedTrips = new ArrayList<>(vehicle.get().getSavedTrips());
-      tripIds.forEach(
-          tripId -> {
-            TripEntity tripEntity = new TripEntity();
-            tripEntity.setId(tripId);
-            connectedTrips.add(tripEntity);
-          });
-      vehicle.get().setSavedTrips(connectedTrips);
-      vehicleRepository.save(vehicle.get());
-      return ResponseEntity.ok(connectedTrips.size());
-    } else {
-      throw new ResourceNotFoundException("Vehicle not found");
-    }
-  }
-
-  @GetMapping("/{vehicleId}/trips")
-  public ResponseEntity<List<TripDto>> getAllVehicleTrips(@PathVariable long vehicleId)
-      throws ResourceNotFoundException {
-    Optional<VehicleEntity> vehicle = vehicleRepository.findById(vehicleId);
-    if (vehicle.isPresent()) {
-      List<TripDto> tripDtos = vehicle.get().getSavedTrips().stream().map(TripDto::new).toList();
-      return ResponseEntity.ok(tripDtos);
+      List<RouteDto> routeDtos = vehicle.get().getSavedRoutes().stream().map(RouteDto::new).toList();
+      return ResponseEntity.ok(routeDtos);
     } else {
       throw new ResourceNotFoundException("Vehicle not found");
     }
@@ -145,7 +133,7 @@ public class VehicleController {
     vehicleEntity.setId(id);
 
     Optional<VehicleEntity> existingVehicle = vehicleRepository.findById(id);
-    existingVehicle.ifPresent(entity -> vehicleEntity.setSavedTrips(entity.getSavedTrips()));
+    existingVehicle.ifPresent(entity -> vehicleEntity.setSavedRoutes(entity.getSavedRoutes()));
 
     VehicleEntity updated = vehicleRepository.save(vehicleEntity);
 
