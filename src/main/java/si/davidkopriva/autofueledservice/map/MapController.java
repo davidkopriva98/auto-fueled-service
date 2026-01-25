@@ -53,6 +53,7 @@ public class MapController {
   }
 
   @GetMapping("/directions")
+  //@Cacheable(value = "directionsCache", key = "#fromLat + ',' + #fromLon + ',' + #toLat + ',' + #toLon + ',' + #waypointLat + ',' + #waypointLon")
   public ResponseEntity<List<GHRoute>> getDirections(
       @RequestParam double fromLat,
       @RequestParam double fromLon,

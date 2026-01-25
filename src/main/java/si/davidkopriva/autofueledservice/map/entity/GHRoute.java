@@ -1,15 +1,12 @@
 package si.davidkopriva.autofueledservice.map.entity;
 
-import com.graphhopper.util.details.PathDetail;
+import com.graphhopper.util.shapes.GHPoint;
 import java.util.List;
+import java.util.UUID;
 
 public record GHRoute(
+    UUID id,
     boolean best,
-    List<PathDetail> distances,
-    List<PathDetail> roadClass,
-    List<PathDetail> maxSpeed,
-    List<Integer> motorwayPointsIndex,
-    double motorwayDistance,
+    GHRouteDistances distances,
     double distance,
-    List<GHRouteBySpeed> routeBySpeeds,
-    List<GhPoint> points) {}
+    List<GHPoint> points) {}
