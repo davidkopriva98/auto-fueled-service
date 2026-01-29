@@ -1,0 +1,12 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Run this - Docker" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" singleton="true">
+    <module name="auto-fueled-service" />
+    <target name="service" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="si.davidkopriva.autofueledservice.AutoFueledServiceApplication" />
+    <option name="VM_PARAMETERS" value="-agentlib:jdwp=transport=dt_socket,address=0.0.0.0:12345,suspend=n,server=y " />
+    <method v="2">
+      <option name="Make" enabled="true" />
+      <option name="RunConfigurationTask" enabled="true" run_configuration_name="Unnamed" run_configuration_type="docker-deploy" />
+    </method>
+  </configuration>
+</component>
