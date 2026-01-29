@@ -1,1 +1,1 @@
-FROM openjdk:19
+FROM amazoncorretto:21
