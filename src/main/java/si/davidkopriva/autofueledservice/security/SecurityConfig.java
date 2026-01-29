@@ -1,16 +1,19 @@
 package si.davidkopriva.autofueledservice.security;
 
-import java.util.Arrays;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
-import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.preauth.AbstractPreAuthenticatedProcessingFilter;
+import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationToken;
+import org.springframework.security.web.authentication.preauth.RequestHeaderAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -20,59 +23,46 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @Configuration
 public class SecurityConfig {
 
-  @Value("${auth0.audience}")
-  private String audience;
-
-  @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri}")
-  private String issuer;
+  @Value("${security.skip-preauth:false}")
+  private boolean skipPreAuth;
 
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-    /*
-    This is where we configure the security required for our endpoints and set up our app to serve as
-    an OAuth2 Resource Server, using JWT validation.
-    */
-    http.cors(Customizer.withDefaults())
-        .authorizeHttpRequests(authorizeHttp -> authorizeHttp.anyRequest().authenticated())
-        .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()));
+    http
+        .csrf(AbstractHttpConfigurer::disable) // Safe because Authelia handles session security
+        .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+
+    if (skipPreAuth) {
+      http.authorizeHttpRequests(auth -> auth.anyRequest().permitAll()).cors(cors -> cors.configurationSource(corsConfigurationSource()));
+    } else {
+      http.authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
+          .addFilterBefore(preAuthFilter(), AbstractPreAuthenticatedProcessingFilter.class);
+    }
 
     return http.build();
   }
 
   @Bean
-  JwtDecoder jwtDecoder() {
-    /*
-    By default, Spring Security does not validate the "aud" claim of the token, to ensure that this token is
-    indeed intended for our app. Adding our own validator is easy to do:
-    */
-
-    NimbusJwtDecoder jwtDecoder = JwtDecoders.fromOidcIssuerLocation(issuer);
-
-    OAuth2TokenValidator<Jwt> audienceValidator = new AudienceValidator(audience);
-    OAuth2TokenValidator<Jwt> withIssuer = JwtValidators.createDefaultWithIssuer(issuer);
-    OAuth2TokenValidator<Jwt> withAudience =
-        new DelegatingOAuth2TokenValidator<>(withIssuer, audienceValidator);
-
-    jwtDecoder.setJwtValidator(withAudience);
-
-    return jwtDecoder;
-  }
-
-  @Bean
-  CorsConfigurationSource corsConfigurationSource() {
+  public CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration configuration = new CorsConfiguration();
-    configuration.setAllowedOrigins(
-        Arrays.asList(
-            "http://localhost",
-            "http://localhost:4200",
-            "http://localhost:7224",
-            "https://autofueled.xyz" /*,
-                                     "https://miki-zajcek-autofueled.duckdns.org"*/));
-    configuration.setAllowedHeaders(Arrays.asList("Authorization", "content-type"));
-    configuration.setAllowedMethods(
-        Arrays.asList("GET", "POST", "PUT", "HEAD", "OPTIONS", "DELETE", "PATCH"));
+    configuration.setAllowedOrigins(List.of("*")); // Allow all origins
+    configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+    configuration.setAllowedHeaders(List.of("*"));
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/**", configuration);
     return source;
+  }
+
+  @Bean
+  public RequestHeaderAuthenticationFilter preAuthFilter() {
+    RequestHeaderAuthenticationFilter filter = new RequestHeaderAuthenticationFilter();
+    // This MUST match the header defined in gateway.conf ($http_remote_user)
+    filter.setPrincipalRequestHeader("Remote-User");
+    filter.setAuthenticationManager(authentication -> {
+      String name = (String) authentication.getPrincipal();
+      return new PreAuthenticatedAuthenticationToken(name, "N/A", AuthorityUtils.NO_AUTHORITIES);
+    });
+    filter.setExceptionIfHeaderMissing(true);
+    return filter;
   }
 }
