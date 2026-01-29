@@ -1,4 +1,4 @@
-$containers = docker ps -a --format '{{.Names}}' | Where-Object { $_ -like "dev-service-run-*" }
+$containers = docker ps -a --format '{{.Names}}' | Where-Object { $_ -like "autofueled-service-run-*" }
 foreach ($container in $containers)
 {
     # Print old name
