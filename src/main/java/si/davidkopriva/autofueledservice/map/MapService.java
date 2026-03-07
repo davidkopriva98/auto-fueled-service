@@ -42,6 +42,9 @@ public class MapService {
   @Value("${graphhopper.key}")
   private String apiKey;
 
+  @Value("${spring.application.version}")
+  private String version;
+
   private boolean isMotorway(String roadClass) {
     return roadClass.contains("motorway") || roadClass.contains("trunk");
   }
@@ -202,7 +205,8 @@ public class MapService {
     Request request =
         new Request.Builder()
             .url(builder.build())
-            .addHeader("Referer", "https://autofueled.xyz")
+            .addHeader("Referer", "https://autofueled.miki-polde-otto.xyz")
+            .addHeader("User-Agent", "autofueled/"+version)
             .build();
 
     try (Response response = client.newCall(request).execute();
