@@ -151,7 +151,8 @@ public class MapService {
     Request request =
         new Request.Builder()
             .url(builder.build())
-            .addHeader("Referer", "https://autofueled.xyz")
+            .addHeader("Referer", "https://autofueled.miki-polde-otto.xyz")
+            .addHeader("User-Agent", "autofueled/"+version)
             .build();
 
     try (Response response = client.newCall(request).execute();
