@@ -24,6 +24,7 @@ public class InfoController {
 
   @GetMapping("/me")
   public Map<String, String> getCurrentUser(HttpServletRequest request) {
+    System.out.println("Method: " + request.getMethod() + " | User: " + request.getHeader("Remote-User"));
     String username = skipPreAuth ? "N/A" : request.getHeader("Remote-User");
     String email = skipPreAuth ? "N/A" : request.getHeader("Remote-Email");
     String groups = skipPreAuth ? "N/A" : request.getHeader("Remote-Groups");
