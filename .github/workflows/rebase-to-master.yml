@@ -1,0 +1,46 @@
+name: Rebase Development to Master
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  rebase:
+    name: Rebase Development into Master
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Git
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Rebase development into master
+        run: |
+          # Fetch the latest state of both branches from remote
+          git fetch origin development
+          git fetch origin master
+          
+          # Switch to master (creating it from origin/master if it doesn't exist locally)
+          git checkout master || git checkout -b master origin/master
+          
+          # Rebase master onto the latest development
+          # This puts any unique master commits (like version bumps) on top of development
+          git rebase origin/development
+          
+          # Push the result back to master
+          git push origin master --force-with-lease
+
+      - name: Trigger Release Workflow
+        run: |
+          gh workflow run release.yml --ref master
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
