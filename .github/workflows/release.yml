@@ -29,10 +29,12 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v6
+      - name: Set up Java
+        uses: actions/setup-java@v5
         with:
-          node-version: '24'
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
 
       - name: Calculate New Version (CalVer)
         id: calver
@@ -41,8 +43,8 @@ jobs:
           YEAR=$(date +'%Y')
           MONTH=$(date +'%m' | sed 's/^0//') # Remove leading zero
 
-          # Read current version from package.json
-          CURRENT_VERSION=$(node -p "require('./package.json').version")
+          # Read current version from pom.xml
+          CURRENT_VERSION=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout)
           IFS='.' read -r C_YEAR C_MONTH C_MICRO <<< "$CURRENT_VERSION"
 
           if [[ "$YEAR" == "$C_YEAR" && "$MONTH" == "$C_MONTH" && "${{ github.event.inputs.bump_type || 'auto' }}" != "force_reset" ]]; then
@@ -57,15 +59,15 @@ jobs:
           echo "NEW_VERSION=$NEW_VERSION" >> $GITHUB_ENV
           echo "version=$NEW_VERSION" >> $GITHUB_OUTPUT
 
-      - name: Update package.json version
+      - name: Update pom.xml version
         run: |
-          npm version $NEW_VERSION --no-git-tag-version
+          mvn versions:set -DnewVersion=$NEW_VERSION -DgenerateBackupPoms=false
 
       - name: Commit and Push Version Update
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add package.json
+          git add pom.xml
           git commit -m "chore: bump version to $NEW_VERSION [skip ci]"
           git push origin master
           # Also update development so next rebase is clean
