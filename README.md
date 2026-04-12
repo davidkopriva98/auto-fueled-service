@@ -77,19 +77,20 @@ docker run -p 8080:8080 --env-file .env auto-fueled-service
 ## Deployment & Releases
 
 ### Automatic Releases (CalVer)
-This project uses **Calendar Versioning (CalVer)** in the format `YYYY.M.MICRO`. Releases are automated via GitHub Actions and can be triggered manually:
+This project uses **Calendar Versioning (CalVer)** in the format `YYYY.M.MICRO`. Releases are automated via GitHub Actions.
 
+#### How to release:
 1. Go to the **Actions** tab in GitHub.
-2. Select the **CalVer Release and Docker Build** workflow.
+2. Select the **Rebase Development to Master** workflow.
 3. Click **Run workflow**.
-   - **auto**: Increments `MICRO` if in the same month, or resets to `1` for a new month.
-   - **force_reset**: Forces the `MICRO` version back to `1` regardless of the date.
 
-The workflow will:
-- Update `version` in `package.json`.
-- Create a GitHub Release with notes.
+This will:
+- Rebase the `development` branch into `master`.
+- Automatically trigger the **CalVer Release and Docker Build** workflow on `master`.
+- Update `version` in `package.json` (CalVer).
+- Create a GitHub Release with notes (includes PR titles).
 - Build and push a production Docker image to **GitHub Container Registry (GHCR)**.
-- Prune old images, keeping only the **last 3 versions**.
+- Push the version bump back to `development` to keep branches in sync.
 
 ---
 
