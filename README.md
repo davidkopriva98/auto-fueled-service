@@ -44,8 +44,6 @@ The application is configured via environment variables. Create a `.env` file or
 | `POSTGRES_DB` | PostgreSQL database name | `postgres` |
 | `POSTGRES_USER` | PostgreSQL username | `postgres` |
 | `POSTGRES_PASSWORD` | PostgreSQL password | `postgres` |
-| `AUTH_AUDIENCE` | Auth0 Audience (Identifier) | |
-| `AUTH_URL` | Auth0 Issuer URI | |
 | `GRAPH_HOPPER_KEY` | GraphHopper API Key | |
 | `MINIO_ROOT_USER` | Minio Access Key | |
 | `MINIO_ROOT_PASSWORD` | Minio Secret Key | |

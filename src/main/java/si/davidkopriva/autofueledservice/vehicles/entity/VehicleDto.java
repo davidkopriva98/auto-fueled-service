@@ -27,11 +27,13 @@ public class VehicleDto extends MetaDataDto {
 
   private String fuelType;
   private List<SeverityDto> severityDtos;
+  private boolean archived;
 
   public VehicleDto(VehicleEntity vehicleEntity) {
     this.id = vehicleEntity.getId();
     this.make = vehicleEntity.getMake();
     this.model = vehicleEntity.getModel();
+    this.archived = vehicleEntity.isArchived();
 
     this.modifiedBy = vehicleEntity.getModifiedBy();
     this.createdBy = vehicleEntity.getCreatedBy();
