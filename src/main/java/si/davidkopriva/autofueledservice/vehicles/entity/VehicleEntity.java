@@ -63,7 +63,9 @@ public class VehicleEntity {
   private boolean archived = false;
 
   public VehicleEntity(VehicleDto vehicleDto) {
-    this.id = vehicleDto.getId();
+    if (vehicleDto.getId() != null && vehicleDto.getId() != 0) {
+      this.id = vehicleDto.getId();
+    }
     this.make = vehicleDto.getMake();
     this.model = vehicleDto.getModel();
 

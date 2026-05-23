@@ -15,7 +15,7 @@ import si.davidkopriva.autofueledservice.severity.entity.SeverityDto;
 @NoArgsConstructor
 @JsonInclude(Include.NON_NULL)
 public class VehicleDto extends MetaDataDto {
-  private long id;
+  private Long id;
   private String make;
   private String model;
   private MinioItemNameDto image;
