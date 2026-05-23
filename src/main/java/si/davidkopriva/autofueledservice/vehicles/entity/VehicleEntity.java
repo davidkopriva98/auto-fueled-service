@@ -59,6 +59,9 @@ public class VehicleEntity {
       inverseJoinColumns = @JoinColumn(name = "route_id"))
   private List<RouteEntity> savedRoutes;
 
+  @Column(name = "archived", nullable = false)
+  private boolean archived = false;
+
   public VehicleEntity(VehicleDto vehicleDto) {
     this.id = vehicleDto.getId();
     this.make = vehicleDto.getMake();
@@ -67,5 +70,6 @@ public class VehicleEntity {
     this.createdBy = vehicleDto.getCreatedBy();
     this.modifiedBy = vehicleDto.getModifiedBy();
     this.fuelType = vehicleDto.getFuelType();
+    this.archived = vehicleDto.isArchived();
   }
 }

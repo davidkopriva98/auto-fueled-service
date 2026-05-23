@@ -17,11 +17,13 @@ public class VehicleBasicDto {
 
   private String fuelType;
   private List<SeverityDto> severityDtos;
+  private boolean archived;
 
   public VehicleBasicDto(VehicleEntity vehicleEntity) {
     this.id = vehicleEntity.getId();
     this.make = vehicleEntity.getMake();
     this.model = vehicleEntity.getModel();
+    this.archived = vehicleEntity.isArchived();
 
     if (vehicleEntity.getFuelType() != null) {
       this.fuelType = vehicleEntity.getFuelType();
