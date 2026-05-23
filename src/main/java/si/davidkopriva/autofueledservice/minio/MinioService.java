@@ -174,7 +174,7 @@ public class MinioService {
       throws Exception {
     try {
       minioClient.putObject(
-          PutObjectArgs.builder().bucket(bucket).object(objectName).stream(file, size, -1)
+          PutObjectArgs.builder().bucket(bucket).object(objectName).stream(file, size, -1L)
               .contentType(contentType)
               .tags(tags)
               .build());

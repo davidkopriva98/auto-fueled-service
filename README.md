@@ -72,6 +72,18 @@ docker run -p 8080:8080 --env-file .env auto-fueled-service
 
 ---
 
+## ⚙️ Development Setup
+
+### 🪄 Updating deps
+
+Check for deps updates and preview the newest stable versions:
+```mvn versions:display-property-updates```
+
+Update deps to latest, stable versions:
+```mvn versions:update-properties```
+
+---
+
 ## Deployment & Releases
 
 ### Automatic Releases (CalVer)

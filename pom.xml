@@ -109,14 +109,13 @@
   </parent>
   <properties>
     <directions-api-client-hc.version>11.0</directions-api-client-hc.version>
-    <gson.version>2.13.2</gson.version>
-    <java.version>21</java.version>
-    <lombok.version>1.18.42</lombok.version>
-    <maven.compiler.source>21</maven.compiler.source>
-    <maven.compiler.target>21</maven.compiler.target>
-    <minio.version>8.6.0</minio.version>
+    <gson.version>2.14.0</gson.version>
+    <java.version>25</java.version>
+    <lombok.version>1.18.46</lombok.version>
+    <maven.compiler.release>25</maven.compiler.release>
+    <minio.version>9.0.1</minio.version>
     <okhttp.version>5.3.2</okhttp.version>
-    <tika-core.version>3.2.3</tika-core.version>
+    <tika-core.version>3.3.0</tika-core.version>
     <versions-maven-plugin.version>2.21.0</versions-maven-plugin.version>
   </properties>
 
