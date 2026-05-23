@@ -19,6 +19,7 @@ import si.davidkopriva.autofueledservice.exception.ResourceNotFoundException;
 import si.davidkopriva.autofueledservice.minio.MinioService;
 import si.davidkopriva.autofueledservice.minio.entity.MinioItemNameDto;
 import si.davidkopriva.autofueledservice.routes.entity.RouteDto;
+import si.davidkopriva.autofueledservice.vehicles.entity.VehicleArchivedDto;
 import si.davidkopriva.autofueledservice.vehicles.entity.VehicleBasicDto;
 import si.davidkopriva.autofueledservice.vehicles.entity.VehicleDto;
 import si.davidkopriva.autofueledservice.vehicles.entity.VehicleEntity;
@@ -67,12 +68,28 @@ public class VehicleController {
   @GetMapping("/basic")
   @Cacheable(value = "allBasicVehicles")
   public ResponseEntity<List<VehicleBasicDto>> getAllBasicVehicles() {
-    List<VehicleEntity> vehicleEntities = vehicleRepository.findAll(Sort.by("make", "model"));
+    List<VehicleEntity> vehicleEntities = vehicleRepository.findByArchivedFalse(Sort.by("make", "model"));
     List<VehicleBasicDto> vehicleDtos = new ArrayList<>();
     if (!vehicleEntities.isEmpty()) {
       vehicleDtos.addAll(vehicleEntities.stream().map(VehicleBasicDto::new).toList());
     }
     return ResponseEntity.ok(vehicleDtos);
+  }
+
+  @PatchMapping("/{id}/archived")
+  @CacheEvict(
+      value = {"allVehicles", "allBasicVehicles", "vehicle"},
+      allEntries = true)
+  public ResponseEntity<VehicleDto> patchVehicleArchived(
+      @PathVariable Long id, @RequestBody VehicleArchivedDto archivedDto)
+      throws ResourceNotFoundException {
+    VehicleEntity vehicle = vehicleRepository.findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Vehicle not found"));
+
+    vehicle.setArchived(archivedDto.isArchived());
+    VehicleEntity updated = vehicleRepository.save(vehicle);
+
+    return ResponseEntity.ok(new VehicleDto(updated));
   }
 
   @GetMapping("/{vehicleId}/linked-routes")
