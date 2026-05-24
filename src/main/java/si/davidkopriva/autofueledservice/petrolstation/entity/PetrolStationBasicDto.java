@@ -14,9 +14,13 @@ public class PetrolStationBasicDto {
 
   private long id;
   private String brand;
+  private String modifiedAt;
 
   public PetrolStationBasicDto(PetrolStationEntity petrolStationEntity) {
     this.id = petrolStationEntity.getId();
     this.brand = petrolStationEntity.getBrand();
+    if (petrolStationEntity.getModifiedAt() != null) {
+      this.modifiedAt = petrolStationEntity.getModifiedAt().toString();
+    }
   }
 }
