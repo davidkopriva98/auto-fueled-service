@@ -41,13 +41,8 @@ public class PetrolStationController {
         petrolStationRepository
             .findById(petrolStationId)
             .orElseThrow(() -> new ResourceNotFoundException("Petrol station not found"));
-    PetrolStationDto petrolStationDto = new PetrolStationDto(petrolStationEntity);
-    
-    List<MinioItemNameDto> image = minioService.getDirFiles("petrol-station/" + petrolStationId + "/");
-    if (!image.isEmpty()) {
-      petrolStationDto.setImage(image.get(0));
-    }
-    return petrolStationDto;
+
+    return new PetrolStationDto(petrolStationEntity);
   }
 
   @GetMapping()
@@ -64,15 +59,9 @@ public class PetrolStationController {
     Sort.Order progDateOrder = new Sort.Order(Sort.Direction.ASC, "brand");
     orders.add(progDateOrder);
 
-    List<MinioItemNameDto> images = minioService.getDirFiles("petrol-station");
-
     return petrolStationRepository.findAll(Sort.by(orders)).stream()
         .map(
-            petrolStation -> {
-              PetrolStationDto petrolStationDto = new PetrolStationDto(petrolStation);
-              images.stream().filter(img -> img.name().contains("/" + petrolStation.getId() + "/")).findFirst().ifPresent(petrolStationDto::setImage);
-              return petrolStationDto;
-            })
+            PetrolStationDto::new)
         .toList();
   }
 

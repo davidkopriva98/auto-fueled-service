@@ -20,9 +20,7 @@ public class EntityImage {
     minioService
         .getDirFiles(dir + "/" + id + "/")
         .forEach(
-            fileName -> {
-              minioService.deleteFile(fileName.name());
-            });
+            fileName -> minioService.deleteFile(fileName.name()));
     uploadImage(minioService, dir, uiBase64, id);
   }
 
@@ -47,7 +45,7 @@ public class EntityImage {
           new FileInputStream(newImage),
           newImage.length(),
           contentType,
-          IMAGE_FILE_NAME + getExtensionType(newImage),
+          IMAGE_FILE_NAME/* + getExtensionType(newImage)*/,
           dir + "/" + id + "/",
           tags);
     }
