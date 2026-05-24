@@ -18,7 +18,6 @@ public class VehicleDto extends MetaDataDto {
   private Long id;
   private String make;
   private String model;
-  private MinioItemNameDto image;
 
   /** Used for receiving new image from UI */
   private String newImage;
