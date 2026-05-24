@@ -1,0 +1,27 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="new infra" type="docker-deploy" factoryName="docker-compose.yml" server-name="Docker">
+    <deployment type="docker-compose.yml">
+      <settings>
+        <option name="envFilePath" value="C:\Users\David-PC\Projects\home-server-configs\auto-fueled\.env" />
+        <option name="envFilePaths">
+          <list>
+            <option value="C:\Users\David-PC\Projects\home-server-configs\auto-fueled\.env" />
+          </list>
+        </option>
+        <option name="commandLineOptions" value="--build" />
+        <option name="services">
+          <list>
+            <option value="db" />
+            <option value="flyimg" />
+            <option value="imgproxy" />
+            <option value="minio" />
+            <option value="nginx" />
+            <option value="ui" />
+          </list>
+        </option>
+        <option name="sourceFilePath" value="../home-server-configs/auto-fueled/dev/docker-compose.yml" />
+      </settings>
+    </deployment>
+    <method v="2" />
+  </configuration>
+</component>
