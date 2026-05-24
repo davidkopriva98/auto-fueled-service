@@ -40,28 +40,11 @@ public class VehicleController {
   @GetMapping()
   @Cacheable(value = "allVehicles")
   public ResponseEntity<List<VehicleDto>> getAllVehicles() {
-    CompletableFuture<List<VehicleEntity>> vehiclesFuture = CompletableFuture.supplyAsync(() ->
-        vehicleRepository.findAll(Sort.by("make", "model")));
 
-    CompletableFuture<List<MinioItemNameDto>> imagesFuture = CompletableFuture.supplyAsync(() ->
-        minioService.getDirFiles("vehicle"));
+    List<VehicleEntity> vehicleEntities = vehicleRepository.findAll(Sort.by("make", "model"));
 
-    CompletableFuture.allOf(vehiclesFuture, imagesFuture).join();
+    List<VehicleDto> vehicleDtos = vehicleEntities.stream().map(VehicleDto::new).toList();
 
-    List<VehicleEntity> vehicleEntities = vehiclesFuture.join();
-    List<MinioItemNameDto> images = imagesFuture.join();
-
-    List<VehicleDto> vehicleDtos = new ArrayList<>();
-
-    vehicleEntities.forEach(
-        vehicleEntity -> {
-          VehicleDto vehicleDto = new VehicleDto(vehicleEntity);
-          images.stream()
-              .filter(img -> img.name().contains("/" + vehicleEntity.getId() + "/"))
-              .findFirst()
-              .ifPresent(vehicleDto::setImage);
-          vehicleDtos.add(vehicleDto);
-        });
     return ResponseEntity.ok(vehicleDtos);
   }
 
@@ -115,13 +98,6 @@ public class VehicleController {
             .orElseThrow(() -> new ResourceNotFoundException("Vehicle not found"));
 
     VehicleDto vehicleDto = new VehicleDto(vehicle);
-
-    if (includeImage) {
-      List<MinioItemNameDto> images = minioService.getDirFiles("vehicle/" + id + "/");
-      if (!images.isEmpty()) {
-        vehicleDto.setImage(images.get(0));
-      }
-    }
 
     return ResponseEntity.ok().body(vehicleDto);
   }

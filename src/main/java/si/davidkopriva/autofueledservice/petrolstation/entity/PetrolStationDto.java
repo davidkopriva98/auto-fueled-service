@@ -16,7 +16,6 @@ public class PetrolStationDto extends MetaDataDto {
 
   private Long id;
   private String brand;
-  private MinioItemNameDto image;
 
   /** Used for receiving new image from UI */
   private String newImage;
