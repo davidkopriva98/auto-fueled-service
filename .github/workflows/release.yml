@@ -32,8 +32,8 @@ jobs:
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
-          java-version: '21'
-          distribution: 'temurin'
+          java-version: '25'
+          distribution: 'corretto'
           cache: 'maven'
 
       - name: Calculate New Version (CalVer)
