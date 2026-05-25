@@ -12,7 +12,6 @@
         <option name="services">
           <list>
             <option value="db" />
-            <option value="flyimg" />
             <option value="minio" />
             <option value="nginx" />
             <option value="ui" />
