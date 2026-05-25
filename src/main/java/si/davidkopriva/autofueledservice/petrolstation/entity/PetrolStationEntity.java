@@ -41,6 +41,9 @@ public class PetrolStationEntity {
       updatable = false)
   private OffsetDateTime modifiedAt;
 
+  @Column(name = "image_modified_at")
+  private OffsetDateTime imageModifiedAt;
+
   @Column(columnDefinition = "DATE", name = "last_used", insertable = false, updatable = false)
   private Date lastUsed;
 
