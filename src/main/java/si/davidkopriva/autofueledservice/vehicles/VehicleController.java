@@ -3,7 +3,10 @@ package si.davidkopriva.autofueledservice.vehicles;
 import static si.davidkopriva.autofueledservice.helper.EntityImage.replaceImage;
 import static si.davidkopriva.autofueledservice.helper.EntityImage.uploadImage;
 
+import jakarta.transaction.Transactional;
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -13,8 +16,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import si.davidkopriva.autofueledservice.exception.ResourceNotFoundException;
 import si.davidkopriva.autofueledservice.minio.MinioService;
 import si.davidkopriva.autofueledservice.minio.entity.MinioItemNameDto;
@@ -119,20 +124,24 @@ public class VehicleController {
   @CacheEvict(
       value = {"allVehicles", "allBasicVehicles", "vehicle"},
       allEntries = true)
+  @Transactional
   public ResponseEntity<VehicleDto> updateVehicle(
       @RequestBody VehicleDto newVehicle, @PathVariable Long id)
       throws IOException, MimeTypeException {
-    VehicleEntity vehicleEntity = new VehicleEntity(newVehicle);
-    vehicleEntity.setId(id);
 
-    Optional<VehicleEntity> existingVehicle = vehicleRepository.findById(id);
-    existingVehicle.ifPresent(entity -> vehicleEntity.setSavedRoutes(entity.getSavedRoutes()));
+    VehicleEntity existingVehicle = vehicleRepository.findById(id)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vehicle not found"));
 
-    VehicleEntity updated = vehicleRepository.save(vehicleEntity);
+    existingVehicle.setMake(newVehicle.getMake());
+    existingVehicle.setModel(newVehicle.getModel());
+    existingVehicle.setFuelType(newVehicle.getFuelType());
 
     if (newVehicle.isReplaceImage()) {
+      existingVehicle.setImageModifiedAt(OffsetDateTime.now());
       replaceImage(minioService, "vehicle", newVehicle.getNewImage(), id);
     }
+
+    VehicleEntity updated = vehicleRepository.save(existingVehicle);
 
     return ResponseEntity.ok().body(new VehicleDto(updated));
   }
