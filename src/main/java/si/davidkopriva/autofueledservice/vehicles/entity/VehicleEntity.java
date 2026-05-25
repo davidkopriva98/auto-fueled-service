@@ -49,6 +49,9 @@ public class VehicleEntity {
       updatable = false)
   private OffsetDateTime modifiedAt;
 
+  @Column(name = "image_modified_at")
+  private OffsetDateTime imageModifiedAt;
+
   @OneToMany(mappedBy = "vehicle", fetch = FetchType.EAGER)
   private List<SeverityEntity> severityEntities;
 

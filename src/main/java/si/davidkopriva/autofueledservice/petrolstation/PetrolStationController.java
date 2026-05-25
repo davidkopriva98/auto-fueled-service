@@ -4,6 +4,7 @@ import static si.davidkopriva.autofueledservice.helper.EntityImage.replaceImage;
 import static si.davidkopriva.autofueledservice.helper.EntityImage.uploadImage;
 
 import java.io.IOException;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import org.apache.tika.mime.MimeTypeException;
@@ -89,15 +90,21 @@ public class PetrolStationController {
       allEntries = true)
   public PetrolStationBasicDto updatePetrolStation(
       @PathVariable long petrolStationId, @RequestBody PetrolStationDto petrolStationDto)
-      throws IOException, MimeTypeException {
-    PetrolStationEntity petrolStationEntity = new PetrolStationEntity(petrolStationDto);
-    petrolStationEntity.setId(petrolStationId);
+      throws IOException, MimeTypeException, ResourceNotFoundException {
 
-    PetrolStationEntity updated = petrolStationRepository.save(petrolStationEntity);
+    PetrolStationEntity existingPetrolStation =
+        petrolStationRepository
+            .findById(petrolStationId)
+            .orElseThrow(() -> new ResourceNotFoundException("Petrol station not found"));
+
+    existingPetrolStation.setBrand(petrolStationDto.getBrand());
 
     if (petrolStationDto.isReplaceImage()) {
+      existingPetrolStation.setImageModifiedAt(OffsetDateTime.now());
       replaceImage(minioService, "petrol-station", petrolStationDto.getNewImage(), petrolStationId);
     }
+
+    PetrolStationEntity updated = petrolStationRepository.save(existingPetrolStation);
 
     return new PetrolStationBasicDto(updated);
   }
