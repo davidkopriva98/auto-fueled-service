@@ -152,7 +152,7 @@ public class MapService {
         new Request.Builder()
             .url(builder.build())
             .addHeader("Referer", "https://autofueled.miki-polde-otto.xyz")
-            .addHeader("User-Agent", "autofueled/"+version)
+            .addHeader("User-Agent", "autofueled/" + version)
             .build();
 
     try (Response response = client.newCall(request).execute();
@@ -186,7 +186,14 @@ public class MapService {
     GraphHopperGeocoding gh = prepareGH();
 
     GHGeocodingRequest request =
-        new GHGeocodingRequest(true, new com.graphhopper.util.shapes.GHPoint(lat, lon), null, "sl", 5, "nominatim", -1);
+        new GHGeocodingRequest(
+            true,
+            new com.graphhopper.util.shapes.GHPoint(lat, lon),
+            null,
+            "sl",
+            5,
+            "nominatim",
+            -1);
 
     GHGeocodingResponse response = gh.geocode(request);
 
@@ -207,7 +214,7 @@ public class MapService {
         new Request.Builder()
             .url(builder.build())
             .addHeader("Referer", "https://autofueled.miki-polde-otto.xyz")
-            .addHeader("User-Agent", "autofueled/"+version)
+            .addHeader("User-Agent", "autofueled/" + version)
             .build();
 
     try (Response response = client.newCall(request).execute();
@@ -220,13 +227,7 @@ public class MapService {
     }
   }
 
-  public List<GHRoute> postRouting(
-      double fromLat,
-      double fromLon,
-      double toLat,
-      double toLon,
-      Double waypointLat,
-      Double waypointLon) {
+  public List<GHRoute> postRouting(GHPoint from, GHPoint to, List<GHPoint> waypoints, Boolean omitMotorway) {
     GraphHopperWeb gh = new GraphHopperWeb();
     gh.setKey(this.apiKey);
     gh.setDownloader(
@@ -235,22 +236,34 @@ public class MapService {
             .readTimeout(5, TimeUnit.SECONDS)
             .build());
 
-    GHRequest request = new GHRequest().addPoint(new GHPoint(fromLat, fromLon));
+    GHRequest request = new GHRequest();
 
-    if (waypointLat != null && waypointLon != null) {
-      request.addPoint(new GHPoint(waypointLat, waypointLon));
+    // Add starting point
+    request.addPoint(from);
+
+    // Loop through and add all intermediate waypoints
+    if (waypoints != null && !waypoints.isEmpty()) {
+      for (GHPoint waypoint : waypoints) {
+        System.out.println(waypoint.toString());
+        request.addPoint(waypoint);
+      }
     } else {
       request.setAlgorithm(Parameters.Algorithms.ALT_ROUTE);
-      request.getHints().putObject(Parameters.Algorithms.AltRoute.MAX_PATHS, 3);
+      request.getHints().putObject(Parameters.Algorithms.AltRoute.MAX_PATHS, 5);
     }
 
-    request
+    // Add final destination last
+    request.addPoint(to)
         .putHint(CH.DISABLE, false)
-        .addPoint(new GHPoint(toLat, toLon))
         .putHint(Parameters.Routing.INSTRUCTIONS, false)
-        .setSnapPreventions(List.of("ferry"))
         .setProfile("car")
         .setPathDetails(List.of("road_class", "max_speed", "road_environment"));
+
+    if (omitMotorway) {
+      request.setSnapPreventions(List.of("ferry", "motorway"));
+    } else {
+      request.setSnapPreventions(List.of("ferry"));
+    }
 
     GHResponse response = gh.route(request);
     List<GHRoute> routes = new ArrayList<>();
