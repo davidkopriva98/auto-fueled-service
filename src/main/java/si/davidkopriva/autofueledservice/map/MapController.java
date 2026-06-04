@@ -1,5 +1,7 @@
 package si.davidkopriva.autofueledservice.map;
 
+import com.graphhopper.util.shapes.GHPoint;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
@@ -53,17 +55,36 @@ public class MapController {
   }
 
   @GetMapping("/directions")
-  //@Cacheable(value = "directionsCache", key = "#fromLat + ',' + #fromLon + ',' + #toLat + ',' + #toLon + ',' + #waypointLat + ',' + #waypointLon")
+  @Cacheable(
+      value = "directionsCache",
+      key =
+          "#fromLat + ',' + #fromLon + '-' + #toLat + ',' + #toLon + '-' + (#waypoints != null ? #waypoints.toString() : '') + '-' + #omitMotorway")
   public ResponseEntity<List<GHRoute>> getDirections(
       @RequestParam double fromLat,
       @RequestParam double fromLon,
       @RequestParam double toLat,
       @RequestParam double toLon,
-      @RequestParam(required = false) Double waypointLat,
-      @RequestParam(required = false) Double waypointLon) {
-    System.out.println("Get directions");
+      // Spring accepts lists natively, e.g., ?waypoints=lat;lon,lat2;lon2
+      @RequestParam(required = false) List<String> waypoints,
+      @RequestParam(defaultValue = "false") Boolean omitMotorway) {
+    System.out.println("Get directions called");
+
+    // Convert the basic request data into GraphHopper domain objects
+    GHPoint fromPoint = new GHPoint(fromLat, fromLon);
+    GHPoint toPoint = new GHPoint(toLat, toLon);
+
+    List<GHPoint> ghWaypoints = new ArrayList<>();
+    if (waypoints != null) {
+      for (String wp : waypoints) {
+        // Expects format "lat;lon" for each waypoint string
+        String[] parts = wp.split(";");
+        if (parts.length == 2) {
+          ghWaypoints.add(new GHPoint(Double.parseDouble(parts[0]), Double.parseDouble(parts[1])));
+        }
+      }
+    }
     List<GHRoute> directions =
-        mapService.postRouting(fromLat, fromLon, toLat, toLon, waypointLat, waypointLon);
+        mapService.postRouting(fromPoint, toPoint, ghWaypoints, omitMotorway);
     if (directions.isEmpty()) {
       return ResponseEntity.noContent().build();
     } else {
