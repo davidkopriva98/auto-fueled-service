@@ -1,9 +1,6 @@
 name: CalVer Release and Docker Build
 
 on:
-  push:
-    branches:
-      - master
   workflow_dispatch:
     inputs:
       bump_type:
@@ -28,6 +25,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v6
         with:
+          ref: master
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
