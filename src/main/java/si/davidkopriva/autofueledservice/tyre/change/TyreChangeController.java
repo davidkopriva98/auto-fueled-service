@@ -3,6 +3,7 @@ package si.davidkopriva.autofueledservice.tyre.change;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -33,6 +34,7 @@ public class TyreChangeController {
   }
 
   @PostMapping()
+  @CacheEvict(value = "vehicleStatistics", allEntries = true)
   public ResponseEntity<Long> saveNewTyreChange(
       @PathVariable long vehicleId, @RequestBody TyreChangeDto tyreChangeDto)
       throws ResourceNotFoundException {
@@ -44,6 +46,7 @@ public class TyreChangeController {
   }
 
   @PutMapping("/{tyreChangeId}")
+  @CacheEvict(value = "vehicleStatistics", allEntries = true)
   public ResponseEntity<Long> updateTyreChange(
       @PathVariable long vehicleId,
       @PathVariable long tyreChangeId,
