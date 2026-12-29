@@ -9,6 +9,8 @@ import si.davidkopriva.autofueledservice.costs.entity.CostEntity;
 @Repository
 public interface CostRepository extends JpaRepository<CostEntity, Long> {
 
+  List<CostEntity> findCostEntitiesByVehicleId(long vehicleId);
+
   int countCostEntitiesByVehicleId(long vehicleId);
 
   List<CostEntity> findCostEntitiesByVehicleId(long vehicleId, Pageable pageable);
