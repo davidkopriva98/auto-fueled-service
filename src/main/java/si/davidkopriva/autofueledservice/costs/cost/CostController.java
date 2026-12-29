@@ -3,6 +3,7 @@ package si.davidkopriva.autofueledservice.costs.cost;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -56,6 +57,7 @@ public class CostController {
   }
 
   @PostMapping()
+  @CacheEvict(value = "vehicleStatistics", allEntries = true)
   public ResponseEntity<CostEntityDto> saveNewCost(
       @PathVariable long vehicleId, @RequestBody CostEntityDto costEntityDto) {
     CostEntityDto savedCost = costService.saveCost(vehicleId, costEntityDto);
@@ -63,6 +65,7 @@ public class CostController {
   }
 
   @PutMapping("/{costId}")
+  @CacheEvict(value = "vehicleStatistics", allEntries = true)
   public ResponseEntity<CostEntityDto> updateCost(
       @PathVariable long vehicleId,
       @PathVariable long costId,
@@ -72,6 +75,7 @@ public class CostController {
   }
 
   @DeleteMapping("/{costId}")
+  @CacheEvict(value = "vehicleStatistics", allEntries = true)
   public ResponseEntity<Object> deleteCost(
       @PathVariable long vehicleId, @PathVariable long costId) {
     costService.deleteCost(costId);

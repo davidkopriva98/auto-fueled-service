@@ -3,6 +3,7 @@ package si.davidkopriva.autofueledservice.tyre.tyre;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.web.bind.annotation.*;
 import si.davidkopriva.autofueledservice.exception.ResourceNotFoundException;
 import si.davidkopriva.autofueledservice.tyre.tyre.entity.TyreDto;
@@ -31,11 +32,13 @@ public class TyreController {
   }
 
   @PostMapping()
+  @CacheEvict(value = "vehicleStatistics", allEntries = true)
   public List<TyreDto> saveNewTyre(@PathVariable long vehicleId, @RequestBody TyreDto tyreDto) {
     return tyreService.saveNewTyre(vehicleId, tyreDto);
   }
 
   @PutMapping("/{tyreId}")
+  @CacheEvict(value = "vehicleStatistics", allEntries = true)
   public TyreDto updateTyre(
       @PathVariable long vehicleId, @PathVariable long tyreId, @RequestBody TyreDto tyreDto) {
     return tyreService.updateTyre(vehicleId, tyreId, tyreDto);

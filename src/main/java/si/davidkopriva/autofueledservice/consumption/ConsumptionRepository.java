@@ -17,8 +17,6 @@ public interface ConsumptionRepository extends JpaRepository<ConsumptionEntity, 
 
     int countAllByVehicleId(long vehicleId);
 
-    List<ConsumptionEntity> findByVehicleIdOrderByConsumptionDesc(long vehicleId);
-
     Optional<ConsumptionEntity> findTopConsumptionEntityByVehicleIdOrderByEndKilometresDesc(
             long vehicleId);
 }

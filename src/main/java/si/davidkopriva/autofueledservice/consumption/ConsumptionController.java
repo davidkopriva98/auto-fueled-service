@@ -89,18 +89,9 @@ public class ConsumptionController {
     return ResponseEntity.ok(new ConsumptionDto(consumption));
   }
 
-  @GetMapping("/statistics")
-  public ResponseEntity<ConsumptionStatisticsDto> getConsumptionStatistics(
-      @PathVariable long vehicleId) throws ResourceNotFoundException {
-
-    ConsumptionStatisticsDto statisticsDto = advancedConsumptionService.getStatistics(vehicleId);
-
-    return ResponseEntity.ok(statisticsDto);
-  }
-
   @PostMapping()
   @CacheEvict(
-      value = {"allVehicles", "allBasicVehicles", "vehicle", "allTrips"},
+      value = {"allVehicles", "allBasicVehicles", "vehicle", "allTrips", "vehicleStatistics"},
       allEntries = true)
   public ResponseEntity<ConsumptionDto> saveNewConsumption(
       @PathVariable long vehicleId, @RequestBody ConsumptionAndStopDto consumptionAndStopDto) {
@@ -113,7 +104,7 @@ public class ConsumptionController {
 
   @PutMapping("/{consumptionId}")
   @CacheEvict(
-      value = {"allVehicles", "allBasicVehicles", "vehicle", "allTrips"},
+      value = {"allVehicles", "allBasicVehicles", "vehicle", "allTrips", "vehicleStatistics"},
       allEntries = true)
   public ResponseEntity<ConsumptionDto> updateConsumption(
       @PathVariable long vehicleId,
@@ -128,6 +119,9 @@ public class ConsumptionController {
   }
 
   @DeleteMapping("/{consumptionId}")
+  @CacheEvict(
+      value = {"allVehicles", "allBasicVehicles", "vehicle", "allTrips", "vehicleStatistics"},
+      allEntries = true)
   public ResponseEntity<Object> deleteConsumption(
       @PathVariable long vehicleId, @PathVariable long consumptionId)
       throws ResourceNotFoundException {
