@@ -24,6 +24,10 @@ public final class NominatimGeocode {
   @NoArgsConstructor
   public static class Address {
     private String country;
+    private String city;
+    private String town;
+    private String village;
+    private String municipality;
 
     @SerializedName("country_code")
     private String countryCode;
