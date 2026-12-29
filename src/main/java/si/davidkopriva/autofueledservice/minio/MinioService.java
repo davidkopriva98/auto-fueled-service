@@ -4,6 +4,7 @@ import static si.davidkopriva.autofueledservice.helper.Converters.convertInputSt
 import static si.davidkopriva.autofueledservice.helper.MimeDetector.detectMime;
 
 import io.minio.BucketExistsArgs;
+import io.minio.GetBucketLifecycleArgs;
 import io.minio.GetObjectArgs;
 import io.minio.GetObjectTagsArgs;
 import io.minio.ListObjectsArgs;
@@ -12,17 +13,27 @@ import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
 import io.minio.Result;
+import io.minio.SetBucketLifecycleArgs;
 import io.minio.SetObjectTagsArgs;
 import io.minio.errors.MinioException;
+import io.minio.messages.Filter;
 import io.minio.messages.Item;
+import io.minio.messages.LifecycleConfiguration;
+import io.minio.messages.Status;
 import io.minio.messages.Tags;
 import java.io.BufferedInputStream;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.StreamSupport;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -32,7 +43,14 @@ import si.davidkopriva.autofueledservice.minio.entity.MinioItemNameDto;
 @Service
 public class MinioService {
 
+  private static final Logger log = LoggerFactory.getLogger(MinioService.class);
+
   public static final String IMAGE_FILE_NAME = "image";
+  public static final String RECEIPTS_PREFIX = "receipts/";
+  private static final String RECEIPTS_LIFECYCLE_RULE_ID = "expire-receipts-7d";
+  private static final int RECEIPT_RETENTION_DAYS = 7;
+
+  private volatile boolean receiptLifecycleConfigured = false;
 
   @Value("${minio.username}")
   private String username;
@@ -79,6 +97,79 @@ public class MinioService {
       return ResponseEntity.ok().build();
     } catch (Exception e) {
       return ResponseEntity.internalServerError().build();
+    }
+  }
+
+  public String uploadTemporaryReceipt(byte[] bytes, String contentType, String extension)
+      throws Exception {
+    String normalizedExt = (extension == null || extension.isBlank()) ? ".jpg" : extension.trim();
+    if (!normalizedExt.startsWith(".")) {
+      normalizedExt = "." + normalizedExt;
+    }
+    String objectKey = RECEIPTS_PREFIX + UUID.randomUUID() + normalizedExt;
+
+    try (MinioClient minioClient = createMinioClient()) {
+      createBucketIfNotExists(minioClient);
+      ensureReceiptsLifecycleRule(minioClient);
+      saveFile(
+          minioClient,
+          objectKey,
+          new ByteArrayInputStream(bytes),
+          bytes.length,
+          contentType,
+          Map.of());
+    }
+    return objectKey;
+  }
+
+  private void ensureReceiptsLifecycleRule(MinioClient minioClient) {
+    if (receiptLifecycleConfigured) {
+      return;
+    }
+    try {
+      List<LifecycleConfiguration.Rule> rules = new ArrayList<>();
+      try {
+        LifecycleConfiguration existing =
+            minioClient.getBucketLifecycle(GetBucketLifecycleArgs.builder().bucket(bucket).build());
+        if (existing != null && existing.rules() != null) {
+          for (LifecycleConfiguration.Rule rule : existing.rules()) {
+            if (RECEIPTS_LIFECYCLE_RULE_ID.equals(rule.id())) {
+              if (rule.status() == Status.ENABLED
+                  && rule.expiration() != null
+                  && Integer.valueOf(RECEIPT_RETENTION_DAYS).equals(rule.expiration().days())) {
+                receiptLifecycleConfigured = true;
+                return;
+              }
+            } else {
+              rules.add(rule);
+            }
+          }
+        }
+      } catch (Exception ignored) {
+        // Bucket may not have a lifecycle configuration yet.
+      }
+
+      LifecycleConfiguration.Rule receiptRule =
+          new LifecycleConfiguration.Rule(
+              Status.ENABLED,
+              null,
+              new LifecycleConfiguration.Expiration(
+                  (ZonedDateTime) null, RECEIPT_RETENTION_DAYS, null, null),
+              new Filter(RECEIPTS_PREFIX),
+              RECEIPTS_LIFECYCLE_RULE_ID,
+              null,
+              null,
+              null);
+      rules.add(receiptRule);
+
+      minioClient.setBucketLifecycle(
+          SetBucketLifecycleArgs.builder()
+              .bucket(bucket)
+              .config(new LifecycleConfiguration(rules))
+              .build());
+      receiptLifecycleConfigured = true;
+    } catch (Exception e) {
+      log.warn("Failed to configure 7-day lifecycle rule for '{}': {}", RECEIPTS_PREFIX, e.getMessage());
     }
   }
 

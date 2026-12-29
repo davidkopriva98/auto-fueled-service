@@ -147,6 +147,8 @@ public class MapService {
         Objects.requireNonNull(HttpUrl.parse(NOMINATIM_URL + "search")).newBuilder();
     builder.addQueryParameter("q", address);
     builder.addQueryParameter("format", "jsonv2");
+    builder.addQueryParameter("addressdetails", "1");
+    builder.addQueryParameter("accept-language", "sl");
 
     Request request =
         new Request.Builder()
@@ -161,7 +163,7 @@ public class MapService {
       Gson gson = new Gson();
       NominatimGeocode[] nominatimGeocode = gson.fromJson(body.string(), NominatimGeocode[].class);
 
-      return List.of(nominatimGeocode);
+      return nominatimGeocode == null ? List.of() : List.of(nominatimGeocode);
     } catch (IOException e) {
       return null;
     }
