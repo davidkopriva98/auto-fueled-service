@@ -2,6 +2,7 @@ package si.davidkopriva.autofueledservice.stop;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -40,6 +41,7 @@ public class StopController {
     }
 
     @PostMapping()
+    @CacheEvict(value = "vehicleStatistics", allEntries = true)
     public ResponseEntity<StopDto> createStopEntity(
             @PathVariable long vehicleId, @RequestBody StopDto stopDto) {
         // no check if vehicle actually exists. YOLO
@@ -49,6 +51,7 @@ public class StopController {
     }
 
     @PutMapping("/{stopId}")
+    @CacheEvict(value = "vehicleStatistics", allEntries = true)
     public ResponseEntity<StopDto> updateStopEntity(
             @PathVariable long vehicleId, @PathVariable long stopId, @RequestBody StopDto stopDto) {
         // no check if vehicle or stop actually exists. YOLO
@@ -58,6 +61,7 @@ public class StopController {
     }
 
     @PutMapping("/{stopId}/with-consumption/{consumptionId}")
+    @CacheEvict(value = "vehicleStatistics", allEntries = true)
     public ResponseEntity<Object> updateStopAndConsumptionEntity(
             @PathVariable long vehicleId, @PathVariable long stopId, @PathVariable long consumptionId, @RequestBody ConsumptionAndStopDto consumptionAndStopDto) {
         // no check if vehicle or stop actually exists. YOLO
