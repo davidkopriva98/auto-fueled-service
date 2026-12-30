@@ -1,27 +1,32 @@
 # AutoFueled Service
 
-A comprehensive Spring Boot backend for tracking vehicle performance, fuel consumption, maintenance costs, and tyre history. This service integrates with external maps and regional fuel data to provide a complete vehicle management ecosystem.
+A **Spring Boot 4.2 / Java 25** REST API for tracking vehicle performance, fuel consumption, AI-scanned receipts, maintenance costs, tyre history, and routes. Integrates with PostgreSQL, MinIO/Silo S3, GraphHopper, Nominatim, Goriva.si, and Google Gemini.
 
 ## Key Features
 
-- **Fuel Consumption Tracking**: Detailed monitoring of fuel usage, costs, and efficiency over time.
-- **Maintenance & Cost Management**: Manage vehicle-related expenses with categorized cost types and service items.
-- **Tyre Inventory & History**: Track tyre changes, usage patterns, and inventory status.
-- **Mapping & Routing**: Integration with GraphHopper for route distance and speed-based calculations.
-- **Regional Fuel Prices (Goriva)**: Real-time lookup of fuel station prices (focused on Slovenia).
-- **Object Storage**: Secure image and document storage for vehicles and maintenance records via Minio.
-- **Automated Database Migrations**: Version-controlled schema updates using Flyway.
+- **Fuel Consumption Tracking**: Detailed monitoring of full and partial refuelings, costs, severity thresholds, and efficiency over time.
+- **AI-Powered Fuel Receipt OCR**: Structured JSON extraction via **Google Gemini** (`POST /api/receipt/parse`) with Apache Tika MIME detection, city-level Nominatim geocoding, and temporary **MinIO/Silo S3** storage configured with a 7-day bucket lifecycle expiration rule.
+- **Vehicle Statistics & Caching**: Aggregated statistics endpoint (`GET /api/vehicle/{vehicleId}/statistics?period=all|12m|YYYY`) backed by Spring Cache with targeted cache eviction on fuel, cost, and tyre mutations.
+- **Vehicle Archiving**: Soft-archive support via `PATCH /api/vehicle/{id}/archived` to preserve retired vehicles in read-only mode.
+- **Maintenance & Cost Management**: Categorized expenses with itemized service records and S3 file attachments.
+- **Tyre Inventory & History**: Track tyre sets, seasonal swaps, and mileage driven per mounted set.
+- **Mapping & Routing**: Integration with **GraphHopper** for city/rural/motorway route distance calculations and **Nominatim** for geocoding.
+- **Regional Fuel Prices (Goriva.si)**: Live lookup of fuel station prices in Slovenia.
+- **Automated Database Migrations**: 35 version-controlled schema migrations managed by **Flyway**.
 
 ## Technologies
 
-- **Java 21**: Leveraging the latest language features and performance.
-- **Spring Boot 3.5.x**: Core framework for web, security, and data management.
-- **PostgreSQL**: Robust relational database for vehicle and transaction data.
-- **Flyway**: Database schema migration and versioning.
-- **Minio**: S3-compatible object storage for file attachments.
-- **Auth0**: Secure OAuth2/JWT-based authentication.
-- **GraphHopper**: API for advanced mapping and routing services.
-- **Docker**: Containerized deployment for consistent environments.
+- **Java 25**
+- **Spring Boot 4.2.x** (WebMVC, Data JPA, Cache, Security)
+- **PostgreSQL 18**
+- **Flyway**
+- **MinIO / Silo S3** (file attachments & temporary receipt storage)
+- **Authelia** (stateless pre-authentication via `Remote-User` header; optional local dev bypass)
+- **Google Gemini API** (receipt OCR)
+- **GraphHopper** (routing & road-type breakdowns)
+- **Nominatim & Goriva.si** (geocoding & regional fuel prices)
+- **OkHttp, Gson & Apache Tika**
+- **Docker**
 
 ---
 
@@ -29,11 +34,11 @@ A comprehensive Spring Boot backend for tracking vehicle performance, fuel consu
 
 ### Prerequisites
 
-- **JDK 21** (e.g., Eclipse Temurin or Amazon Corretto)
-- **Maven 3.x**
+- **JDK 25** (e.g., Eclipse Temurin)
+- **Maven 3.x** (or the included `./mvnw` wrapper)
 - **Docker & Docker Compose**
-- **PostgreSQL** (if running locally)
-- **Minio** (if running locally)
+- **PostgreSQL 18** (if running locally)
+- **MinIO / Silo S3** (if running locally)
 
 ### Configuration
 
@@ -44,16 +49,20 @@ The application is configured via environment variables. Create a `.env` file or
 | `POSTGRES_DB` | PostgreSQL database name | `postgres` |
 | `POSTGRES_USER` | PostgreSQL username | `postgres` |
 | `POSTGRES_PASSWORD` | PostgreSQL password | `postgres` |
-| `GRAPH_HOPPER_KEY` | GraphHopper API Key | |
-| `MINIO_ROOT_USER` | Minio Access Key | |
-| `MINIO_ROOT_PASSWORD` | Minio Secret Key | |
-| `MINIO_BUCKET` | Minio Bucket Name | |
+| `GRAPH_HOPPER_KEY` | GraphHopper API key | |
+| `MINIO_ROOT_USER` | MinIO / Silo access key | |
+| `MINIO_ROOT_PASSWORD` | MinIO / Silo secret key | |
+| `MINIO_BUCKET` | MinIO / Silo bucket name | |
+| `GEMINI_API_KEY` | Google Gemini API key for receipt OCR (optional; returns `503` when unset) | `""` |
+| `GEMINI_MODEL` | Gemini model name for receipt OCR | `gemini-3.5-flash-lite` |
+| `APP_PUBLIC_URL` | Public app URL sent as `Referer` header to Nominatim | `https://localhost` |
+| `SECURITY_SKIP_PREAUTH` | Set to `true` for local dev without Authelia pre-auth | `false` |
 
 ### Running Locally
 
-1. **Build the project**:
+1. **Build and run tests**:
    ```bash
-   ./mvnw clean package
+   ./mvnw clean test package
    ```
 
 2. **Run the application**:
@@ -74,30 +83,38 @@ docker run -p 8080:8080 --env-file .env auto-fueled-service
 
 ## ⚙️ Development Setup
 
-### 🪄 Updating deps
+### 🪄 Updating Dependencies
 
-Check for deps updates and preview the newest stable versions:
-```mvn versions:display-property-updates```
+Preview newer stable dependency versions:
+```bash
+./mvnw versions:display-property-updates
+```
 
-Update deps to latest, stable versions:
-```mvn versions:update-properties```
+Update dependencies to the latest stable versions:
+```bash
+./mvnw versions:update-properties
+```
 
 ---
 
 ## Deployment & Releases
 
 ### Automatic Releases (CalVer)
+
 This project uses **Calendar Versioning (CalVer)** in the format `YYYY.M.MICRO`. Releases are automated via GitHub Actions.
 
 #### How to release:
+
 Merging a PR into `development` automatically rebases `development` into `master` via the **Rebase Development to Master** workflow.
 
 When you are ready to cut a release:
+
 1. Go to the **Actions** tab in GitHub.
 2. Select the **CalVer Release and Docker Build** workflow.
-3. Click **Run workflow**.
+3. Click **Run workflow** (optionally pass `custom_version` in `YYYY.M.MICRO` format to override the computed version).
 
 This will:
+
 - Calculate and bump `version` in `pom.xml` (CalVer) and sync `master` back to `development`.
 - Build and push a production Docker image to **GitHub Container Registry (GHCR)**.
 - Create a GitHub Release with notes (includes PR titles) after the Docker image succeeds.
@@ -105,33 +122,29 @@ This will:
 
 ---
 
-### Pulling from Private GHCR
-Since the repository is private, you must authenticate your local Docker environment to pull images.
+### Pulling from GHCR
 
-#### 1. Generate a Personal Access Token (PAT)
-- Go to **GitHub Settings > Developer settings > Personal access tokens (classic)**.
-- Generate a new token with the `read:packages` scope.
-
-#### 2. Authenticate Docker
-Run the following command on your server/machine:
-```bash
-echo YOUR_PAT_TOKEN | docker login ghcr.io -u YOUR_GITHUB_USERNAME --password-stdin
-```
-
-#### 3. Docker Compose
-Use the provided `docker-compose.example.yml` as a template. Once logged in, simply run:
 ```bash
 docker compose pull
 docker compose up -d
 ```
 
+If pulling from a private package, authenticate first with a GitHub PAT having the `read:packages` scope (`docker login ghcr.io`).
+
 ---
 
 ### Required GitHub Secrets
-To ensure the release workflow functions correctly, the following **Repository Secret** must be added (**Settings > Secrets and variables > Actions**):
 
 | Secret Name | Description | Required Scopes |
 | :--- | :--- | :--- |
 | `GHCR_PRUNE_TOKEN` | Used by the prune action to delete old images. | `read:packages`, `delete:packages` |
 
-*Note: The default `GITHUB_TOKEN` does not have permissions to delete packages, which is why this manual secret is required for the pruning step.*
+_Note: The default `GITHUB_TOKEN` does not have permissions to delete packages, which is why this manual secret is required for the pruning step._
+
+---
+
+## 📄 License
+
+Copyright (c) 2023-2026 David Kopriva. **All Rights Reserved.**
+
+Published solely for portfolio review, demonstration, and evaluation purposes. See [`LICENSE`](LICENSE) for details.
