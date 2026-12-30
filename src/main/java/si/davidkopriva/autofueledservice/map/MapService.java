@@ -45,6 +45,9 @@ public class MapService {
   @Value("${spring.application.version}")
   private String version;
 
+  @Value("${app.public-url:https://localhost}")
+  private String publicUrl;
+
   private boolean isMotorway(String roadClass) {
     return roadClass.contains("motorway") || roadClass.contains("trunk");
   }
@@ -153,7 +156,7 @@ public class MapService {
     Request request =
         new Request.Builder()
             .url(builder.build())
-            .addHeader("Referer", "https://autofueled.miki-polde-otto.xyz")
+            .addHeader("Referer", publicUrl)
             .addHeader("User-Agent", "autofueled/" + version)
             .build();
 
@@ -215,7 +218,7 @@ public class MapService {
     Request request =
         new Request.Builder()
             .url(builder.build())
-            .addHeader("Referer", "https://autofueled.miki-polde-otto.xyz")
+            .addHeader("Referer", publicUrl)
             .addHeader("User-Agent", "autofueled/" + version)
             .build();
 
